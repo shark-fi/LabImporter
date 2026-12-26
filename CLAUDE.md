@@ -293,9 +293,10 @@ Config.xcconfig  # MARKETING_VERSION (the app version, both apps) + BUNDLE_IDENT
   Lab Results" (`HealthCardView`) writes a SMART Health Card (`.smart-health-card`) of the chosen
   results that the user opens in Health and confirms: the payload is the shared `HealthCard`
   (tested in `HealthCardTest`), compressed and signed by `HealthCardService` with a key made for
-  that file. Its issuer is the repository's address, which publishes no keys, so Health lists the
-  results as not verified (Health itself may look for keys there; the app makes no request). It's a
-  copy to hand on: never read back, and no part of `ReportSchema`.
+  that file. Its issuer is `https://labimporter.invalid`: Health shows that host as the source,
+  so it names the app, never a lab that didn't sign the file. The reserved ending leads nowhere, so Health
+  finds no keys and lists the results as not verified. It's a copy to hand on: never read back, and
+  no part of `ReportSchema`.
 - **Versioning:** every exported document carries a schema version in the
   authoring device — `manufacturerModelName` = `LabImporter <version> (<build>)`
   (provenance) and `softwareName` = `LabImporter CDA v<N>` where `N` is the shared

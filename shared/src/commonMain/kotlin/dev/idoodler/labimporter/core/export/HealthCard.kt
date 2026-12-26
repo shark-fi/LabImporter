@@ -20,8 +20,11 @@ import kotlinx.serialization.json.put
  * documents, and nothing here is part of [ReportSchema].
  */
 object HealthCard {
-    /** Who issued the card: an address is required. It publishes no signing keys, so nobody takes the card for a lab's. */
-    const val ISSUER = "https://github.com/idoodler/LabImporter"
+    /**
+     * Who issued the card. An address is required, and Health shows its host as the source, so it names the app.
+     * ".invalid" is reserved (RFC 2606): it never leads anywhere, and nobody takes the card for a lab's.
+     */
+    const val ISSUER = "https://labimporter.invalid"
 
     private const val LOINC_SYSTEM = "http://loinc.org"
     private const val UCUM_SYSTEM = "http://unitsofmeasure.org"
