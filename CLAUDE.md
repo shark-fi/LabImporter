@@ -52,6 +52,7 @@ LabImporter/
 │   ├── HealthKitService.swift  # actor (.shared); read/write/delete HKCDADocumentSample; read-back via shared CdaParser
 │   ├── ReportWriter.swift      # save/replace/delete/import order over the ReportDocumentStore seam (fault-tested)
 │   ├── CDAExportService.swift  # struct; thin wrapper over the shared CdaExport (C-CDA R2.1 + UCUM)
+│   ├── HealthCardService.swift # packs and signs a report as a SMART Health Card for Apple Health's Lab Results
 │   ├── LoincDirectory.swift    # Swift face of the shared LOINC catalog (LabImporterCore)
 │   ├── SharedCore.swift        # starts LabImporterCore; Swift ⇄ Kotlin conversions at the boundary
 │   ├── ExportFiles.swift       # where exports wait for a share sheet; removed when it closes and at launch
@@ -75,7 +76,7 @@ LabImporter/
     ├── Review/                 # ReviewView (+Preview), ReviewHeaderCard, LabValueRowView,
     │                           #   AddValueSheet, CodePickerSheet, LoincBrowserView
     ├── Dashboard/              # DashboardView (Swift Charts cards), MetricCard, TrendsView
-    ├── History/                # HistoryView (saved reports list), ReportDetailView
+    ├── History/                # HistoryView (saved reports list), ReportDetailView, HealthCardView (Add to Lab Results)
     ├── Settings/               # SettingsView (patient metadata + display prefs), LabSortEditor, RenameLabAlert,
     │                           #   SiriAccessEditor (per-metric + per-capability Siri opt-in)
     └── Shared/                 # MorphingCategoryBackground, PreviewSampleData, ReportProblemViews (failed read, newer reports),
@@ -288,6 +289,13 @@ Config.xcconfig  # MARKETING_VERSION (the app version, both apps) + BUNDLE_IDENT
   The source filter restricts to this app's bundle ID + the default source.
 - Document author/custodian are stamped as `LabImporter`; the parser ignores
   those sentinel values when reconstructing patient/author names.
+- **Lab Results in Apple Health:** HealthKit lets no app write there. A report's "Add to
+  Lab Results" (`HealthCardView`) writes a SMART Health Card (`.smart-health-card`) of the chosen
+  results that the user opens in Health and confirms: the payload is the shared `HealthCard`
+  (tested in `HealthCardTest`), compressed and signed by `HealthCardService` with a key made for
+  that file. Its issuer is the repository's address, which publishes no keys, so Health lists the
+  results as not verified (Health itself may look for keys there; the app makes no request). It's a
+  copy to hand on: never read back, and no part of `ReportSchema`.
 - **Versioning:** every exported document carries a schema version in the
   authoring device — `manufacturerModelName` = `LabImporter <version> (<build>)`
   (provenance) and `softwareName` = `LabImporter CDA v<N>` where `N` is the shared

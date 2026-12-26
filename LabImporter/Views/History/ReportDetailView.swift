@@ -7,6 +7,7 @@ struct ReportDetailView: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @State private var showEdit = false
+    @State private var showHealthCard = false
     @State private var showDeleteAlert = false
     @State private var shareURL: IdentifiedURL?
     @State private var shareError: String?
@@ -57,6 +58,9 @@ struct ReportDetailView: View {
                     Button { shareCDA() } label: {
                         Label("Share Report File", systemImage: "square.and.arrow.up")
                     }
+                    Button { showHealthCard = true } label: {
+                        Label("Add to Lab Results", systemImage: "heart.text.clipboard")
+                    }
                     Divider()
                     Button(role: .destructive) { showDeleteAlert = true } label: {
                         Label("Delete", systemImage: "trash")
@@ -90,6 +94,9 @@ struct ReportDetailView: View {
                 )
             }
             .interactiveDismissDisabled()
+        }
+        .sheet(isPresented: $showHealthCard) {
+            HealthCardView(report: report)
         }
         .sheet(item: $shareURL, onDismiss: { ExportFiles.removeAll() }, content: { item in
             ShareSheet(url: item.url)

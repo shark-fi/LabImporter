@@ -62670,6 +62670,450 @@
           }
         }
       }
+    },
+    "Add to Lab Results" : {
+      "localizations" : {
+        "bg" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Добавяне в „Лабораторни резултати“"
+          }
+        },
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Afegeix a Resultats de laboratori"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Přidat do Laboratorních výsledků"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Føj til Laboratorieresultater"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zu Laborwerten hinzufügen"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Προσθήκη στα Εργαστηριακά αποτελέσματα"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Añadir a Resultados de laboratorio"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lisää laboratoriotuloksiin"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ajouter aux résultats de laboratoire"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dodaj u Laboratorijske rezultate"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hozzáadás a Laboreredményekhez"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aggiungi ai risultati di laboratorio"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "検査結果に追加"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Voeg toe aan Labresultaten"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dodaj do wyników badań"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Adicionar aos Resultados laboratoriais"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Adicionar aos Resultados laboratoriais"
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Adaugă la Rezultate de laborator"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Добавить в лабораторные результаты"
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pridať do Laboratórnych výsledkov"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lägg till i Labbresultat"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Laboratuvar Sonuçlarına Ekle"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Додати до результатів аналізів"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "添加到检验结果"
+          }
+        }
+      }
+    },
+    "In the next window, choose Health and confirm there. Health saves your name and date of birth with the results." : {
+      "localizations" : {
+        "bg" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "В следващия прозорец изберете Здраве и потвърдете там. Здраве записва името и датата Ви на раждане заедно с резултатите."
+          }
+        },
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A la finestra següent, tria Salut i confirma-ho allà. Salut desa el teu nom i la data de naixement amb els resultats."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "V dalším okně vyberte Zdraví a potvrďte to tam. Zdraví uloží s výsledky vaše jméno a datum narození."
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vælg Helbred i det næste vindue, og bekræft der. Helbred gemmer dit navn og din fødselsdato sammen med resultaterne."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wähle im nächsten Fenster Health und bestätige dort. Health speichert deinen Namen und dein Geburtsdatum mit den Ergebnissen."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Στο επόμενο παράθυρο, επιλέξτε Υγεία και επιβεβαιώστε εκεί. Η Υγεία αποθηκεύει το όνομα και την ημερομηνία γέννησής σας μαζί με τα αποτελέσματα."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En la ventana siguiente, elige Salud y confirma allí. Salud guarda tu nombre y fecha de nacimiento con los resultados."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Valitse seuraavassa ikkunassa Terveys ja vahvista siellä. Terveys tallentaa nimesi ja syntymäaikasi tulosten mukana."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dans la fenêtre suivante, choisissez Santé et confirmez. Santé enregistre votre nom et votre date de naissance avec les résultats."
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "U sljedećem prozoru odaberite Zdravlje i ondje potvrdite. Zdravlje uz rezultate sprema vaše ime i datum rođenja."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A következő ablakban válaszd az Egészség lehetőséget, és erősítsd meg ott. Az Egészség a neveddel és a születési dátumoddal együtt menti az eredményeket."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nella finestra successiva scegli Salute e conferma lì. Salute salva il tuo nome e la tua data di nascita insieme ai risultati."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "次の画面で「ヘルスケア」を選び、そこで確認してください。ヘルスケアには、結果とともに氏名と生年月日が保存されます。"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kies in het volgende venster Gezondheid en bevestig daar. Gezondheid bewaart je naam en geboortedatum bij de resultaten."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "W następnym oknie wybierz Zdrowie i tam potwierdź. Zdrowie zapisuje z wynikami Twoje imię i nazwisko oraz datę urodzenia."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Na próxima janela, escolha Saúde e confirme lá. O Saúde salva seu nome e sua data de nascimento com os resultados."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Na janela seguinte, escolha Saúde e confirme aí. A Saúde guarda o seu nome e a data de nascimento com os resultados."
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "În fereastra următoare, alege Sănătate și confirmă acolo. Sănătate salvează numele și data nașterii tale împreună cu rezultatele."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "В следующем окне выберите «Здоровье» и подтвердите там. «Здоровье» сохраняет с результатами Ваше имя и дату рождения."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "V ďalšom okne vyberte Zdravie a potvrďte to tam. Zdravie uloží s výsledkami vaše meno a dátum narodenia."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Välj Hälsa i nästa fönster och bekräfta där. Hälsa sparar ditt namn och födelsedatum med resultaten."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sonraki pencerede Sağlık’ı seçin ve orada onaylayın. Sağlık, sonuçlarla birlikte adınızı ve doğum tarihinizi kaydeder."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "У наступному вікні виберіть «Здоров’я» і підтвердьте там. «Здоров’я» зберігає з результатами Ваше ім’я та дату народження."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在下一个窗口中选择“健康”，然后在其中确认。“健康”会将您的姓名和出生日期与结果一起保存。"
+          }
+        }
+      }
+    },
+    "Leave out results you've already added to Lab Results, or they appear twice. Health shows these as not verified and can only delete them all together." : {
+      "localizations" : {
+        "bg" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Пропуснете резултатите, които вече сте добавили в „Лабораторни резултати“, иначе ще се появят два пъти. Здраве ги показва като непотвърдени и може да ги изтрие само всички заедно."
+          }
+        },
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deixa fora els resultats que ja has afegit a Resultats de laboratori; si no, sortiran dues vegades. Salut els mostra com a no verificats i només els pot eliminar tots junts."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vynechte výsledky, které jste už do Laboratorních výsledků přidali, jinak se zobrazí dvakrát. Zdraví je zobrazuje jako neověřené a může je smazat jen všechny najednou."
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Udelad resultater, du allerede har føjet til Laboratorieresultater, ellers vises de to gange. Helbred viser dem som ikke bekræftet og kan kun slette dem samlet."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lass Ergebnisse weg, die du schon zu den Laborwerten hinzugefügt hast, sonst erscheinen sie doppelt. Health zeigt sie als nicht verifiziert an und kann sie nur alle zusammen löschen."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Παραλείψτε αποτελέσματα που έχετε ήδη προσθέσει στα Εργαστηριακά αποτελέσματα, αλλιώς θα εμφανίζονται δύο φορές. Η Υγεία τα εμφανίζει ως μη επαληθευμένα και μπορεί να τα διαγράψει μόνο όλα μαζί."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deja fuera los resultados que ya hayas añadido a Resultados de laboratorio; si no, aparecerán dos veces. Salud los muestra como no verificados y solo puede eliminarlos todos juntos."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jätä pois tulokset, jotka olet jo lisännyt laboratoriotuloksiin, tai ne näkyvät kahdesti. Terveys näyttää nämä vahvistamattomina ja voi poistaa ne vain kaikki kerralla."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Écartez les résultats déjà ajoutés aux résultats de laboratoire, sinon ils apparaîtront deux fois. Santé les affiche comme non vérifiés et ne peut les supprimer que tous ensemble."
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Izostavite rezultate koje ste već dodali u Laboratorijske rezultate, inače će se pojaviti dvaput. Zdravlje ih prikazuje kao nepotvrđene i može ih izbrisati samo sve zajedno."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hagyd ki azokat az eredményeket, amelyeket már hozzáadtál a Laboreredményekhez, különben kétszer jelennek meg. Az Egészség nem ellenőrzöttként mutatja őket, és csak egyszerre tudja törölni mindet."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Escludi i risultati che hai già aggiunto ai risultati di laboratorio, altrimenti compaiono due volte. Salute li mostra come non verificati e può eliminarli solo tutti insieme."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "すでに検査結果に追加したものは除いてください。除かないと二重に表示されます。ヘルスケアではこれらは未検証として表示され、削除はすべてまとめてのみ可能です。"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Laat resultaten weg die je al aan Labresultaten hebt toegevoegd, anders verschijnen ze dubbel. Gezondheid toont ze als niet geverifieerd en kan ze alleen allemaal tegelijk verwijderen."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pomiń wyniki, które już dodano do wyników badań, w przeciwnym razie pojawią się dwa razy. Zdrowie pokazuje je jako niezweryfikowane i może usunąć je tylko wszystkie naraz."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deixe de fora os resultados que você já adicionou aos Resultados laboratoriais; caso contrário, eles aparecem duas vezes. O Saúde os mostra como não verificados e só pode apagá-los todos juntos."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Exclua os resultados que já adicionou aos Resultados laboratoriais; caso contrário, aparecem duas vezes. A Saúde mostra-os como não verificados e só os pode apagar todos em conjunto."
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lasă deoparte rezultatele pe care le-ai adăugat deja la Rezultate de laborator, altfel apar de două ori. Sănătate le afișează ca neverificate și le poate șterge doar pe toate odată."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не включайте результаты, которые уже добавлены в лабораторные результаты, иначе они появятся дважды. «Здоровье» показывает их как непроверенные и может удалить только все вместе."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vynechajte výsledky, ktoré ste už do Laboratórnych výsledkov pridali, inak sa zobrazia dvakrát. Zdravie ich zobrazuje ako neoverené a môže ich vymazať len všetky naraz."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Utelämna resultat som du redan har lagt till i Labbresultat, annars visas de två gånger. Hälsa visar dem som ej verifierade och kan bara radera alla på en gång."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Laboratuvar Sonuçlarına daha önce eklediğiniz sonuçları dışarıda bırakın, yoksa iki kez görünürler. Sağlık bunları doğrulanmamış olarak gösterir ve yalnızca hepsini birlikte silebilir."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не включайте результати, які вже додано до результатів аналізів, інакше вони з’являться двічі. «Здоров’я» показує їх як неперевірені й може видалити лише всі разом."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "请排除已添加到检验结果的项目，否则会重复显示。“健康”会将这些结果显示为未验证，并且只能一次性全部删除。"
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

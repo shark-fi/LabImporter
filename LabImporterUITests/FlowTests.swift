@@ -82,6 +82,34 @@ final class FlowTests: XCTestCase {
         XCTAssertTrue(app.staticTexts["Some Reports Can't Be Read"].exists)
     }
 
+    /// A saved report's results go to the share sheet as a health card, for the ones chosen and with a name.
+    func testAReportsResultsCanBeAddedToLabResults() {
+        let app = XCUIApplication()
+        app.launchArguments = ["--ss", "--ss-screen", "history"]
+        app.launch()
+        let report = app.buttons["history-report"].firstMatch
+        XCTAssertTrue(report.waitForExistence(timeout: 30))
+        report.tap()
+        let more = app.buttons["More"].firstMatch
+        XCTAssertTrue(more.waitForExistence(timeout: 15))
+        more.tap()
+        app.buttons["Add to Lab Results"].firstMatch.tap()
+
+        let next = app.buttons["health-card-continue"].firstMatch
+        XCTAssertTrue(next.waitForExistence(timeout: 15))
+        waitUntilSettled(app)
+        let screen = XCTAttachment(screenshot: app.screenshot())
+        screen.name = "health-card"
+        screen.lifetime = .keepAlways
+        add(screen)
+        XCTAssertTrue(next.isEnabled, "Every value is chosen, and the report has a name")
+        app.buttons["Deselect All"].tap()
+        XCTAssertFalse(next.isEnabled, "Nothing to add")
+        app.buttons["Select All"].tap()
+        next.tap()
+        XCTAssertTrue(app.otherElements["ActivityListView"].waitForExistence(timeout: 20), "The share sheet has the file")
+    }
+
     func testTrendsOfferEveryTimeWindow() {
         let app = launch(screen: "trends")
         for window in ["3M", "6M", "1Y", "All"] {
