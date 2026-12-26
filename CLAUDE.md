@@ -133,7 +133,11 @@ Config.xcconfig  # MARKETING_VERSION (the app version, both apps) + BUNDLE_IDENT
   consumer panels print (OmegaCheck 90909-3…, LDL subparticles 96735-6, eGFR
   CKD-EPI 2021 98979-8): English only, named by their long name, ranked last,
   also never suggested. Only `term.suggested = 1` terms (ranked ACTIVE) take
-  part in `bestMatch`. The DB is a build product (not in
+  part in `bestMatch`. The exception is `PRINTED_NAMES` in that script (table
+  `printed_name`): a few panels' whole printed names the search can't find
+  ("Red Cell Distribution Width (RDW)", "Omega-3: DHA"), looked up first and
+  only where the term can hold the unit and result (`printedNameMatch`). Keep it
+  to such names. The DB is a build product (not in
   git); only the source zip is committed. `LabMapping` falls back to
   `LoincDirectory` for any code that is already a raw LOINC number (e.g. picked in
   `CodePickerSheet`).
@@ -200,7 +204,7 @@ Config.xcconfig  # MARKETING_VERSION (the app version, both apps) + BUNDLE_IDENT
   offered as a suggestion (`isSuggestedCode`); nothing fitting → the printed code
   stays for the user to map. A *second* suggestion for an already-claimed LOINC
   stays unmapped instead of replacing a value. There is no static abbreviation
-  table — resolution is entirely catalog/FTS driven. The model's report date
+  table — but for the catalog's `PRINTED_NAMES`, resolution is entirely FTS driven. The model's report date
   is kept only if the report text prints it (`verifiedDate`; a mis-copied year
   falls back to the one printed date with that day and month, else no date).
   A cumulative report — a header of two or more result dates (numeric, ISO, month
@@ -211,6 +215,11 @@ Config.xcconfig  # MARKETING_VERSION (the app version, both apps) + BUNDLE_IDENT
   only where it isn't the latest column's; an ordinary report raises nothing. A row's
   previous result with its date behind it ("65 Low 92 04/02/2026") read for the current
   one is flagged on its own (`ReportSourceText.isAnotherDatesResult`).
+  A report that prints a date for every result (Function Health: each test's latest result,
+  whenever it was taken) is dated by the newest of them (`RowDates`), and results of another
+  day come unselected; both extractors put the date column back beside its results first
+  (`PageLayout`). A date recognition missed is that of the results around it, and flagged;
+  where those differ, the result comes unselected if the report has older ones.
   Day and month of a date with slashes or dashes are ordered by another date of
   the report that reads one way only, else by a day-first language (not
   English); a swap is then corrected. Where nothing orders them (03/10/2026 in an
@@ -845,7 +854,9 @@ request skips by design and the scorecard reports as "runs weekly, not on pull r
   `LabParseChunks` cuts a report over 2,000 characters between lines into
   parts that overlap by two lines; each platform reads them in order (a fresh
   session each), halves a part the model still finds too long, and merges the
-  replies before `LabParsePipeline`. A report that fits is read exactly as one
+  replies before `LabParsePipeline`. iOS also halves a part Apple's guardrail
+  blocks, and leaves out a short piece it still blocks only where the report prints each
+  result below its name (`canLeaveOutParts`): `StackedRows` reads those rows, flagged. A report that fits is read exactly as one
   prompt. iOS OCR keeps one recognized line per line for that reason.
 - **Migrating the exported CDA:** the read-back is version-gated (see "CDA
   round-trip"). Whenever you change what the export *means* — remap a LOINC code,

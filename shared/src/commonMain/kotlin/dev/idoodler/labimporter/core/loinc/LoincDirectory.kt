@@ -152,6 +152,10 @@ class LoincDirectory(databasePath: String, appLanguage: String) : AutoCloseable 
     /** Every name of a term the matching sees: in a language, in English, and its synonyms. */
     private val namesStatement = prepare("SELECT name FROM label WHERE code = ?1 AND lang IN (?2, 'en', 'long', 'syn')")
 
+    private val printedNameStatement = prepare(
+        "SELECT t.code, t.scale, t.property, t.ucum FROM printed_name p JOIN term t ON t.code = p.code WHERE p.name = ?1",
+    )
+
     init {
         version = scalar("SELECT value FROM meta WHERE key = 'version'").orEmpty()
         count = scalar("SELECT count(*) FROM term")?.toIntOrNull() ?: 0
@@ -293,6 +297,29 @@ class LoincDirectory(databasePath: String, appLanguage: String) : AutoCloseable 
     ): LoincMatch? = LoincRanking.best(query, candidates(query, language, prefix, anyLanguage, synonyms), unit, result)
 
     /**
+     * The term the catalog lists for exactly this printed [name] (`PRINTED_NAMES` in
+     * `tools/build_loinc_resource.py`): a panel's own name for a test that the search can't find
+     * ("Red Cell Distribution Width (RDW)", "Omega-3: DHA"). Null for any other name, and where the
+     * term can't hold the printed [result] or a value in [unit] (an RDW in fL is another test).
+     */
+    fun printedNameMatch(name: String, unit: String = "", result: String = ""): String? {
+        val statement = printedNameStatement ?: return null
+        return lock.withLock {
+            statement.use(tokens(name).joinToString(" ")) {
+                if (!statement.step()) return@use null
+                val shape = ResultShape.of(result)
+                val kind = if (shape == ResultShape.QUANTITY) UnitKind.of(unit) else null
+                val holdsUnit = kind == null || statement.text(3).orEmpty().split(';').any { UnitKind.of(it) == kind }
+                val scale = statement.text(1).orEmpty()
+                // A count ("3 /HPF") is no finding, whatever its unit.
+                val holdsResult = shape.accepts(scale, statement.text(2).orEmpty()) &&
+                    (shape != ResultShape.QUANTITY || result.isBlank() || scale == "Qn")
+                statement.text(0).takeIf { holdsUnit && holdsResult }
+            }
+        }
+    }
+
+    /**
      * The term whose names *together* hold the words of [name] when no
      * single label does: "Celiac – Deamidated Gliadin IgA" is the gliadin
      * peptide IgA antibody, whose names are "Celiac disease", "Deamidated
@@ -381,7 +408,7 @@ class LoincDirectory(databasePath: String, appLanguage: String) : AutoCloseable 
         lock.withLock {
             listOf(
                 termStatement, searchStatement, candidateStatement, anyLanguageCandidateStatement, topStatement, detailStatement,
-                classificationStatement, namesStatement, plainNameStatement,
+                classificationStatement, namesStatement, plainNameStatement, printedNameStatement,
             )
                 .forEach { it?.close() }
             connection?.close()
@@ -517,11 +544,49 @@ class LoincDirectory(databasePath: String, appLanguage: String) : AutoCloseable 
             return kept.takeIf { it.isNotEmpty() && it.size < all.size }?.joinToString(" ")
         }
 
+        /**
+         * [name] without the word "allergy" when it says IgE ("Hazelnut
+         * Allergy IgE", as Function Health prints it): LOINC names the test
+         * plain "Hazelnut IgE". Null when either word is missing or nothing
+         * else is left.
+         */
+        fun withoutAllergy(name: String): String? {
+            val all = tokens(name)
+            if ("ige" !in all) return null
+            val kept = all.filterNot { it in ALLERGY_WORDS }
+            return kept.takeIf { it.size in 2..<all.size }?.joinToString(" ")
+        }
+
+        /** Whether [name] is a bare "IgE" for a test [printed] with what the antibody is against ("Sesame Seed IgE"). */
+        fun isShortenedIge(name: String, printed: String): Boolean =
+            tokens(name) in listOf(listOf("ige"), listOf("immunoglobulin", "e")) && tokens(printed).let { "ige" in it && it.size > 1 }
+
+        /**
+         * [name] without an abbreviation printed in parentheses behind it, then the abbreviation
+         * alone ("Mean Corpuscular Volume (MCV)", "White Blood Cell (WBC) Count"): what to look up
+         * when the whole finds nothing. Empty for a name without one; an antibody class such as
+         * "(IgA)" behind another name says which test it is and is none.
+         */
+        fun withoutAbbreviation(name: String): List<String> {
+            val match = (if (tokens(name).firstOrNull() == "immunoglobulin") IG_ABBREVIATION else ABBREVIATION).find(name) ?: return emptyList()
+            val rest = name.removeRange(match.range).replace(Regex("\\s+"), " ").trim()
+            // What follows the abbreviation can change the test ("Red Blood Cell (RBC) - Urine"): not looked up without it.
+            val isWholeTest = name.substring(match.range.last + 1).trim().lowercase() in listOf("", "count")
+            return listOfNotNull(rest, match.groupValues[1].takeIf { isWholeTest }).filter { it.isNotEmpty() }
+        }
+
+        private val ABBREVIATION = Regex("""\s*\(((?!Ig[AEGM]\b)(?=[^)]*\p{Lu}[^)]*\p{Lu})[\p{L}\d-]{2,8})\)""")
+
+        /** "Immunoglobulin A (IgA)" says the class twice. */
+        private val IG_ABBREVIATION = Regex("""\s*\((Ig[AEGM])\)""")
+
         /** Catalog rows read per lookup — every label of the few hundred most common matching terms. */
         private const val CANDIDATE_LABELS = 400L
 
         private fun tokens(text: String): List<String> =
             text.lowercase().split(Regex("[^\\p{L}\\p{N}]+")).filter { it.isNotEmpty() }
+
+        private val ALLERGY_WORDS = setOf("allergy", "allergen")
 
         internal val TOTAL_WORDS = setOf(
             "total", "totale", "totaal", "totalt", "gesamt", "całkowity", "całkowita", "całkowite", "celkový", "celková",

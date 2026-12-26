@@ -137,6 +137,9 @@ internal class ReportSourceText(text: String, private val today: LocalDate? = nu
         return verdicts.isNotEmpty() && verdicts.all { it }
     }
 
+    /** Whether the report prints [name], a test's name or code, anywhere. */
+    fun printsName(name: String): Boolean = name.isNotBlank() && whole.names(normalize(name).filterNot { it.isWhitespace() })
+
     /** Whether [result] is printed. No result (empty, `-`) claims nothing, so there's nothing to contradict. */
     fun prints(result: String): Boolean = whole.prints(result)
 

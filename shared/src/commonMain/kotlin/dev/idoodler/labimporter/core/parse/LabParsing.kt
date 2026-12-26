@@ -61,6 +61,7 @@ data class ParseResult(
      * value is flagged ([LabValue.needsSourceCheck]) only where its row prints several
      * results and it isn't the one in the report date's column, and the date only where
      * it isn't the latest column's ([ReportSourceText.isFromAnotherColumn]); Review says why.
+     * Also where it dates every result and some are older than the report's: those aren't selected.
      */
     val hasSeveralResultDates: Boolean = false,
 )
@@ -195,24 +196,30 @@ object LabParsePipeline {
     /** [postProcess] on the day [today] (no report is dated after it): the evaluation replays on a fixed one. */
     fun postProcess(report: AiLabReport, sourceText: String, today: LocalDate): ParseResult {
         val source = ReportSourceText(sourceText, today)
-        val entries = report.entries.filter { it.code.isNotBlank() || it.name.isNotBlank() }
+        val stacked = StackedRows.reconcile(report.entries.filter { it.code.isNotBlank() || it.name.isNotBlank() }, sourceText, today)
+        val entries = stacked.entries
         // "mg/dL (calc)": what the report prints beside a unit is no part of it, shown or saved.
         val units = entries.map { Ucum.withoutAnnotation(unitWithoutFlag(it.unit)) }
         val results = entries.mapIndexed { index, entry -> valueWithoutUnit(valueWithoutFlag(entry.rawValue), units[index]) }
         val resolved = entries.mapIndexed { index, entry ->
-            resolveLoinc(entry.code, entry.name, report.reportLanguage, units[index], results[index])
+            resolveEntry(entry, source, report.reportLanguage, units[index], results[index])
         }
         // Two names can land on one LOINC ("Erythrozyten" and "Hämoglobin" once both found MCHC):
         // a printed code keeps it and so does the first suggestion; a later suggestion stays unmapped
         // for the user to place, instead of one value silently replacing the other.
         val claimed = resolved.filterNot { it.second }.mapTo(mutableSetOf()) { it.first }
-        val date = checkedDate(parseDate(report.reportDate), sourceText, report.reportLanguage, today)
+        // Results of another day than the report's ([StackedRows.Reconciled.older]) come after its own.
+        val collisions = entries.indices.sortedBy { it in stacked.older }.filterTo(mutableSetOf()) { resolved[it].second && !claimed.add(resolved[it].first) }
+        val date = stacked.date?.let { CheckedDate(it, needsCheck = stacked.older.isNotEmpty()) }
+            ?: checkedDate(parseDate(report.reportDate), sourceText, report.reportLanguage, today)
         // A cumulative report prints a test's result once a date: a value its row prints beside others is
         // checked against the report date's column, and the date against the latest column's.
         val columns = source.resultColumns
+        val echoed = entries.indices.filter { results[it] !in listOf("", "-") && isEchoedExample(entries[it], source) }
+        val unsure = stacked.unread + stacked.undated + echoed
         val values = entries.mapIndexed { index, entry ->
             val (resolvedCode, resolvedSuggested) = resolved[index]
-            val collides = resolvedSuggested && !claimed.add(resolvedCode)
+            val collides = index in collisions
             val code = if (collides) entry.code.trim().ifEmpty { entry.name.trim() } else resolvedCode
             val suggested = resolvedSuggested && !collides
             val numeric = if (results[index] == "-") null else source.numberFrom(results[index])
@@ -225,8 +232,9 @@ object LabParsePipeline {
                 displayValue = if (numeric != null && numeric != NumberFormatting.parse(results[index])) NumberFormatting.exactValue(numeric) else results[index],
                 numericValue = numeric,
                 unit = units[index],
+                isSelected = index !in stacked.older,
                 isSuggestedCode = suggested,
-                needsSourceCheck = !source.backs(results[index], units[index], listOf(entry.name, entry.code)) ||
+                needsSourceCheck = index in unsure || !source.backs(results[index], units[index], listOf(entry.name, entry.code)) ||
                     source.isFromAnotherColumn(results[index], listOf(entry.name, entry.code), date.date),
             )
         }
@@ -237,17 +245,50 @@ object LabParsePipeline {
             patientName = report.patientName.trim().ifEmpty { null },
             authorName = report.authorName.trim().ifEmpty { null },
             reportDateNeedsCheck = date.needsCheck || (columns != null && date.date != null && !columns.isNewest(date.date)),
-            hasSeveralResultDates = columns != null,
+            hasSeveralResultDates = columns != null || stacked.older.isNotEmpty(),
         )
     }
 
     /**
+     * [resolveLoinc] for what the model read from [source]. Where it translated a written-out
+     * name ("Kalzium" for a row printed "Calcium"), the printed one is tried first; a code
+     * copied from the instructions' examples ([isEchoedExample]) says nothing about the row,
+     * which then stays for the user to map.
+     */
+    private fun resolveEntry(entry: AiLabEntry, source: ReportSourceText, language: String, unit: String, result: String): Pair<String, Boolean> {
+        if (isEchoedExample(entry, source)) return entry.code.trim() to false
+        val printed = entry.code.trim()
+        val byName = { resolveLoinc(printed, entry.name, language, unit, result) }
+        if (!WRITTEN_OUT.containsMatchIn(printed) || !source.printsName(printed)) return byName()
+        val byPrinted = { resolveLoinc(printed, printed, language, unit, result) }
+        val lookups = if (source.printsName(entry.name)) listOf(byName, byPrinted) else listOf(byPrinted, byName)
+        return lookups.firstNotNullOfOrNull { lookup -> lookup().takeIf { it.first != printed } } ?: (printed to false)
+    }
+
+    /**
+     * Whether the model gave a row a code from the instructions' examples ("KREA", "Kreatinin")
+     * that the report prints nowhere, nor its name: seen for "Nitrite - Urine  Negative".
+     */
+    private fun isEchoedExample(entry: AiLabEntry, source: ReportSourceText): Boolean =
+        entry.code.trim().uppercase() in EXAMPLE_CODES && !source.printsName(entry.code) && !source.printsName(entry.name)
+
+    /** The codes [LabParsePrompt.instructions] and [LabParseSchema] name as examples. */
+    private val EXAMPLE_CODES = setOf(
+        "KREA", "HARNS", "MALB-U", "MDRD", "HB-A1C", "HB-A1", "C-PEPT", "GADAAK", "ICEA", "ICEA2", "NONHDL", "TSH-0",
+    )
+
+    /** A word in small letters: a test's name, not a lab software's mnemonic. */
+    private val WRITTEN_OUT = Regex("""\p{Ll}{4}""")
+
+    /**
      * Resolves a parsed entry to LOINC from the bundled catalog. A valid LOINC
-     * passes through. Otherwise the model's test name is looked up — in the
+     * passes through, and a name the catalog lists as printed gets its term
+     * ([LoincDirectory.printedNameMatch]). Otherwise the model's test name is looked up — in the
      * report's own language (plus English), then in every catalog language
      * (everyday spellings often differ from the LOINC translation: "Kreatinin"
      * vs. "Creatinin"), then without little words ("Albumin im Urin") or the
-     * word "total" ("Colesterolo totale"), then by word stem ("Cholesterin" →
+     * word "total" ("Colesterolo totale") or, for an IgE test, "allergy"
+     * ("Hazelnut Allergy IgE"), then by word stem ("Cholesterin" →
      * "Cholesterol"), then over all of a term's names together ("Celiac –
      * Deamidated Gliadin IgA", see [LoincDirectory.bestSpreadMatch]) — and
      * finally the printed code, as a whole word only
@@ -262,14 +303,29 @@ object LabParsePipeline {
         val directory = LabCore.loinc ?: return printed to false
         val trimmedPrinted = printed.trim()
         if (directory.isKnownLoinc(trimmedPrinted)) return trimmedPrinted to false
+        for (whole in listOf(name, trimmedPrinted)) {
+            directory.printedNameMatch(whole, unit, result)?.let { return it to true }
+        }
         val lang = directory.resolvedLanguage(language)
-        val term = name.trim()
+        // "IgE" for a row printed "Sesame Seed IgE" would be total IgE: the printed name says which test it is.
+        val term = if (LoincDirectory.isShortenedIge(name, trimmedPrinted)) trimmedPrinted else name.trim()
+        val best = bySteps(directory, term, lang, unit, result)
+            ?: byWholeName(directory, term, lang, unit, result)
+            // Related names hold symbols and short forms of other tests ("Au" is gold): not for a printed code.
+            ?: trimmedPrinted.takeIf { it.isNotEmpty() }
+                ?.let { directory.bestMatch(it, lang, prefix = false, unit = unit, result = result, synonyms = false) }
+        return best?.let { it.code to true } ?: (printed to false)
+    }
+
+    /** The best fit over the lookups of [resolveLoinc] for the name [term]. */
+    private fun bySteps(directory: LoincDirectory, term: String, lang: String, unit: String, result: String): LoincMatch? {
         // Earlier steps win a tie.
         val steps = if (term.isEmpty()) emptyList() else buildList {
             add(Step(term))
             add(Step(term, anyLanguage = true))
             LoincDirectory.withoutStopWords(term)?.let { add(Step(it)) }
             LoincDirectory.withoutTotal(term)?.let { add(Step(it)); add(Step(it, anyLanguage = true)) }
+            LoincDirectory.withoutAllergy(term)?.let { add(Step(it)); add(Step(it, anyLanguage = true)) }
             LoincDirectory.withLoincSpellings(term)?.let { spelled ->
                 add(Step(spelled))
                 LoincDirectory.withoutTotal(spelled)?.let { add(Step(it)) }
@@ -286,12 +342,16 @@ object LabParsePipeline {
             if (best == null || match < best) best = match
             if (match.isExact) break
         }
-        if (best == null && term.isNotEmpty()) best = directory.bestSpreadMatch(term, lang, unit, result)
-        if (best == null && trimmedPrinted.isNotEmpty()) {
-            // Related names hold symbols and short forms of other tests ("Au" is gold): not for a printed code.
-            best = directory.bestMatch(trimmedPrinted, lang, prefix = false, unit = unit, result = result, synonyms = false)
-        }
-        return best?.let { it.code to true } ?: (printed to false)
+        return best
+    }
+
+    /** [term] over all of a term's names together, then without an abbreviation in parentheses. */
+    private fun byWholeName(directory: LoincDirectory, term: String, lang: String, unit: String, result: String): LoincMatch? {
+        if (term.isEmpty()) return null
+        return directory.bestSpreadMatch(LoincDirectory.withoutAllergy(term) ?: term, lang, unit, result)
+            ?: LoincDirectory.withoutAbbreviation(term).firstNotNullOfOrNull {
+                directory.bestMatch(it, lang, unit = unit, result = result, synonyms = true)
+            }
     }
 
     /** One lookup of [resolveLoinc]: a query, in every catalog language or the report's, with related names or not. */

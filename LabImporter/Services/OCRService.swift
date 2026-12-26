@@ -1,6 +1,7 @@
 import Vision
 import UIKit
 import PDFKit
+import LabImporterCore
 
 actor OCRService {
 
@@ -59,7 +60,7 @@ actor OCRService {
             guard let page = document.page(at: index) else { continue }
             let text = page.string?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
             if !text.isEmpty, !Self.hasPrivateUseCharacters(text) {
-                pages.append(.embedded(text))
+                pages.append(.embedded(Self.textWithDatesBesideResults(of: page) ?? text))
             } else if let image = render(page: page) {
                 pages.append(.rendered(renderedImages.count))
                 renderedImages.append(image)
@@ -92,6 +93,18 @@ actor OCRService {
         }
     }
 
+    /// The page's embedded text with the date printed at the right of each test beside its
+    /// result (shared `PageLayout`), or nil for a page that isn't laid out that way.
+    private static func textWithDatesBesideResults(of page: PDFPage) -> String? {
+        let bounds = page.bounds(for: .mediaBox)
+        let lines = (page.selection(for: bounds)?.selectionsByLine() ?? []).compactMap { line -> PositionedLine? in
+            guard let text = line.string?.trimmingCharacters(in: .whitespacesAndNewlines), !text.isEmpty else { return nil }
+            let box = line.bounds(for: page)
+            return PositionedLine(text: text, left: box.minX, top: bounds.maxY - box.maxY, height: box.height)
+        }
+        return PageLayout.shared.textWithDatesBesideResults(lines: lines)
+    }
+
     // MARK: - Private
 
     /// Each image's recognized text, in order; cancellation is observed between pages.
@@ -119,13 +132,17 @@ actor OCRService {
                 }
 
                 let observations = request.results as? [VNRecognizedTextObservation] ?? []
-                let lines = observations.compactMap { obs -> String? in
-                    obs.topCandidates(1).first?.string
+                let size = CGSize(width: cgImage.width, height: cgImage.height)
+                let lines = observations.compactMap { obs -> PositionedLine? in
+                    guard let text = obs.topCandidates(1).first?.string else { return nil }
+                    let box = VNImageRectForNormalizedRect(obs.boundingBox, cgImage.width, cgImage.height)
+                    return PositionedLine(text: text, left: box.minX, top: size.height - box.maxY, height: box.height)
                 }
 
                 // One row per line, as PDF text arrives: the model reads table rows
                 // as rows, and a long report is cut between them (LabParseChunks).
-                continuation.resume(returning: lines.joined(separator: "\n"))
+                let text = PageLayout.shared.textWithDatesBesideResults(lines: lines)
+                continuation.resume(returning: text ?? lines.map(\.text).joined(separator: "\n"))
             }
 
             request.recognitionLevel = .accurate

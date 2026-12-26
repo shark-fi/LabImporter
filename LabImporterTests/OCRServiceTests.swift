@@ -29,6 +29,36 @@ struct OCRServiceTests {
         #expect(first.lowerBound < second.lowerBound && second.lowerBound < third.lowerBound, "\(text)")
     }
 
+    /// A date printed at the right of each test is read beside its result, from a PDF's
+    /// embedded text and from a picture alike (Function Health dates every result).
+    @Test func datesAtTheRightAreReadBesideTheirResults() async throws {
+        let rows = [("Sodium", "138 mmol/L", "Nov 3, 2026"), ("Zinc", "90 mcg/dL", "Apr 7, 2026"), ("Calcium", "9.2 mg/dL", "Nov 3, 2026")]
+        let bounds = CGRect(x: 0, y: 0, width: 612, height: 792)
+        let draw = {
+            for (index, row) in rows.enumerated() {
+                let top = 60 + CGFloat(index) * 60
+                let font: [NSAttributedString.Key: Any] = [.font: UIFont.systemFont(ofSize: 12), .foregroundColor: UIColor.black]
+                (row.0 as NSString).draw(at: CGPoint(x: 36, y: top), withAttributes: font)
+                (row.1 as NSString).draw(at: CGPoint(x: 36, y: top + 19), withAttributes: font)
+                (row.2 as NSString).draw(at: CGPoint(x: 510, y: top + 3), withAttributes: font)
+            }
+        }
+        let url = FileManager.default.temporaryDirectory.appendingPathComponent("\(UUID().uuidString).pdf")
+        defer { try? FileManager.default.removeItem(at: url) }
+        try UIGraphicsPDFRenderer(bounds: bounds).pdfData { $0.beginPage(); draw() }.write(to: url)
+        let format = UIGraphicsImageRendererFormat()
+        format.scale = 2
+        let image = UIGraphicsImageRenderer(bounds: bounds, format: format).image { context in
+            UIColor.white.setFill()
+            context.fill(bounds)
+            draw()
+        }
+        let expected = rows.flatMap { [$0.0, $0.1, $0.2] }
+        for text in [try await OCRService().extractText(fromPDFAt: url), try await OCRService().extractText(from: image)] {
+            #expect(text.components(separatedBy: "\n") == expected, "\(text)")
+        }
+    }
+
     private func makePDF(pages: [String]) throws -> URL {
         let bounds = CGRect(x: 0, y: 0, width: 612, height: 792)
         let data = UIGraphicsPDFRenderer(bounds: bounds).pdfData { context in

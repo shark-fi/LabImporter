@@ -6,8 +6,11 @@ import android.graphics.Color
 import android.graphics.pdf.PdfRenderer
 import android.net.Uri
 import com.google.mlkit.vision.common.InputImage
+import com.google.mlkit.vision.text.Text
 import com.google.mlkit.vision.text.TextRecognition
 import com.google.mlkit.vision.text.latin.TextRecognizerOptions
+import dev.idoodler.labimporter.core.parse.PageLayout
+import dev.idoodler.labimporter.core.parse.PositionedLine
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.tasks.await
 import kotlinx.coroutines.withContext
@@ -34,7 +37,7 @@ class TextExtractor(private val context: Context) {
     }
 
     private suspend fun fromImage(uri: Uri): String =
-        recognizer.process(InputImage.fromFilePath(context, uri)).await().text
+        textOf(recognizer.process(InputImage.fromFilePath(context, uri)).await())
 
     private suspend fun fromPdf(uri: Uri): String {
         val descriptor = context.contentResolver.openFileDescriptor(uri, "r") ?: return ""
@@ -53,7 +56,7 @@ class TextExtractor(private val context: Context) {
                     page.close()
                 }
                 try {
-                    text.append(recognizer.process(InputImage.fromBitmap(bitmap, 0)).await().text).append("\n\n")
+                    text.append(textOf(recognizer.process(InputImage.fromBitmap(bitmap, 0)).await())).append("\n\n")
                 } finally {
                     bitmap.recycle()
                 }
@@ -63,6 +66,14 @@ class TextExtractor(private val context: Context) {
             descriptor.close()
         }
         return text.toString()
+    }
+
+    /** The recognized text, a date printed at the right of each test beside its result (shared [PageLayout]). */
+    private fun textOf(page: Text): String {
+        val lines = page.textBlocks.flatMap { it.lines }.mapNotNull { line ->
+            line.boundingBox?.let { PositionedLine(line.text, it.left.toDouble(), it.top.toDouble(), it.height().toDouble()) }
+        }
+        return PageLayout.textWithDatesBesideResults(lines) ?: page.text
     }
 
     private companion object {

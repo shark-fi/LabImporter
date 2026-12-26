@@ -25,6 +25,12 @@ object LabParseChunks {
     const val MIN_CHARS = 250
 
     /**
+     * Printed lines per part of a report too long for one: with more short rows than
+     * this ("Tuna IgE", "In Range • <0.35 kU/L") the model skips some and mixes up others.
+     */
+    const val MAX_LINES = 45
+
+    /**
      * Lines a part repeats from the end of the one before, so a test name
      * separated from its value at the cut is read whole in the next part.
      * The repeated rows are read twice; [merge] drops the second reading.
@@ -32,7 +38,18 @@ object LabParseChunks {
     const val OVERLAP_LINES = 2
 
     /** The parts of [text] to read, each at most [MAX_CHARS] long (or [text] itself when it fits). */
-    fun parts(text: String): List<String> = split(text, MAX_CHARS)
+    fun parts(text: String): List<String> = split(StackedRows.joined(withoutRepeatedDates(text)), MAX_CHARS, MAX_LINES)
+
+    /**
+     * [text] without the lines that only repeat a date printed on a line of its own before:
+     * a table's date column read apart from its rows ("Nov 3, 2026" twelve times under
+     * twelve results) says nothing about which test it belongs to, takes up half a part
+     * and makes the model lose the rows around it. The first of each date stays.
+     */
+    private fun withoutRepeatedDates(text: String): String {
+        val seen = mutableSetOf<String>()
+        return text.lines().filter { line -> !StackedRows.DATE_LINE.matches(line) || seen.add(line.trim()) }.joinToString("\n")
+    }
 
     /**
      * [part] split in about half for a model that found it too long, or null
@@ -42,12 +59,19 @@ object LabParseChunks {
         if (part.length < 2 * MIN_CHARS) null else split(part, part.length / 2 + 1).takeIf { it.size > 1 }
 
     /**
+     * Whether a part of [text] the model refuses to read can be left out: [text] prints each
+     * result below its test's name, so [LabParsePipeline.postProcess] adds the rows the model
+     * didn't read from the text itself, for the user to check. Any other report would lose them.
+     */
+    fun canLeaveOutParts(text: String): Boolean = StackedRows.find(text).isNotEmpty()
+
+    /**
      * Cuts [text] between lines into parts of at most [maxChars]. A line
      * longer than that (a scanned page's text can arrive as one line) is
      * wrapped at word breaks first. Each part after the first starts with
      * the last [OVERLAP_LINES] lines of the one before.
      */
-    fun split(text: String, maxChars: Int): List<String> {
+    fun split(text: String, maxChars: Int, maxLines: Int = Int.MAX_VALUE): List<String> {
         if (text.length <= maxChars) return listOf(text)
         val lines = text.lines().map { it.trimEnd() }.flatMap { wrap(it, maxChars) }
         val parts = mutableListOf<String>()
@@ -56,7 +80,7 @@ object LabParseChunks {
         var hasNewLines = false
         for (line in lines) {
             if (line.isBlank() && current.isEmpty()) continue
-            if (length + line.length + 1 > maxChars && hasNewLines) {
+            if ((length + line.length + 1 > maxChars || current.count { it.isNotBlank() } >= maxLines) && hasNewLines) {
                 parts += current.joinToString("\n").trim()
                 current = carriedOver(current, room = maxChars - line.length - 1)
                 length = current.sumOf { it.length + 1 }
@@ -100,6 +124,11 @@ object LabParseChunks {
         return pieces
     }
 
+    private fun hasResult(entry: AiLabEntry): Boolean = resultOf(entry).let { it.isNotEmpty() && it != "-" }
+
+    private fun resultOf(entry: AiLabEntry): String =
+        entry.rawValue.trim().removeSuffix(entry.unit.trim()).trim().lowercase()
+
     /**
      * One report from the replies to every part: their entries in order,
      * each only once (the parts overlap, so a row can be read twice), and the
@@ -109,8 +138,17 @@ object LabParseChunks {
     fun merge(reports: List<AiLabReport>): AiLabReport {
         if (reports.size == 1) return reports.single()
         val seen = mutableSetOf<List<String>>()
-        val entries = reports.flatMap { it.entries }.filter { entry ->
-            seen.add(listOf(entry.code, entry.name, entry.rawValue, entry.unit).map { it.trim().lowercase() })
+        val readBefore = mutableSetOf<Pair<String, String>>()
+        val withResult = reports.flatMap { it.entries }.filter { hasResult(it) }.mapTo(mutableSetOf()) { it.code.trim().lowercase() }
+        val entries = reports.flatMap { report ->
+            val kept = report.entries.filter { entry ->
+                val code = entry.code.trim().lowercase()
+                // A row read twice at a cut can come back under another name, or without its result the first time.
+                val isRepeat = code.isNotEmpty() && ((code to resultOf(entry)) in readBefore || (!hasResult(entry) && code in withResult))
+                !isRepeat && seen.add(listOf(entry.code, entry.name, entry.rawValue, entry.unit).map { it.trim().lowercase() })
+            }
+            readBefore += report.entries.map { it.code.trim().lowercase() to resultOf(it) }
+            kept
         }
         fun first(field: (AiLabReport) -> String) = reports.map(field).firstOrNull { it.isNotBlank() }.orEmpty()
         val language = reports.map { it.reportLanguage.trim() }.filter { it.isNotEmpty() }

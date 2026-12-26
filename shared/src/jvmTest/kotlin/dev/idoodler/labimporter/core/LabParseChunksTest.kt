@@ -81,4 +81,39 @@ class LabParseChunksTest {
         assertEquals("Labor Dr. Muster", merged.authorName)
         assertEquals("de", merged.reportLanguage)
     }
+
+    @Test
+    fun aResultPrintedBelowItsNameIsReadOnOneLine() {
+        val text = "Lead\nIn Range • <2.0 mcg/dL\nMercury\nIn Range • <5 mcg/L\n20 Food Allergies\nCrab IgE\n0.66 kU/L\nTuna IgE\n0.7 kU/L\nZinc\n90 mcg/dL"
+        assertEquals(
+            listOf("Lead: <2.0 mcg/dL\nMercury: <5 mcg/L\n20 Food Allergies\nCrab IgE: 0.66 kU/L\nTuna IgE: 0.7 kU/L\nZinc: 90 mcg/dL"),
+            LabParseChunks.parts(text),
+        )
+        val column = "Sodium\nZinc\nLead\nIron\nLipase\nAmylase\n138\n90\n2\n75\n25\n40"
+        assertEquals(listOf(column), LabParseChunks.parts(column), "names and results in columns of their own pair nothing")
+    }
+
+    @Test
+    fun aLongListOfShortRowsIsReadInPartsOfFewerLines() {
+        val parts = LabParseChunks.parts((1..100).joinToString("\n") { "Test number $it\nIn Range • $it mg/dL" })
+        assertTrue(parts.size > 1)
+        assertTrue(parts.all { it.startsWith("Test number") && it.lines().size <= LabParseChunks.MAX_LINES && it.length <= LabParseChunks.MAX_CHARS })
+    }
+
+    @Test
+    fun aDateColumnReadApartFromItsRowsIsSentOnce() {
+        val text = "Sodium\n138 mmol/L\nNov 3, 2026\nNov 3, 2026\nApr 7, 2026\nNov 3, 2026\nZinc 90 Nov 3, 2026"
+        assertEquals(listOf("Sodium\n138 mmol/L\nNov 3, 2026\nApr 7, 2026\nZinc 90 Nov 3, 2026"), LabParseChunks.parts(text))
+    }
+
+    @Test
+    fun aRowReadTwiceAtACutIsKeptOnceUnderAnyName() {
+        val merged = LabParseChunks.merge(
+            listOf(
+                AiLabReport(listOf(AiLabEntry("Peanut IgE", "Peanut IgE", "0.62", "kU/L"), AiLabEntry("Scallop IgE", "Scallop IgE", "-", ""))),
+                AiLabReport(listOf(AiLabEntry("Peanut IgE", "IgE", "0.62 kU/L", "kU/L"), AiLabEntry("Scallop IgE", "IgE", "0.71", "kU/L"))),
+            ),
+        )
+        assertEquals(listOf("Peanut IgE" to "0.62", "Scallop IgE" to "0.71"), merged.entries.map { it.code to it.rawValue })
+    }
 }

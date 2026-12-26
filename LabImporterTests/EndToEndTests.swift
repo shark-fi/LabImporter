@@ -101,6 +101,37 @@ struct EndToEndTests {
         }
     }
 
+    /// Apple's guardrail blocks a list of "… Allergy (IgE)" rows: the model gets the
+    /// plain names, and a part it blocks anyway is read in halves.
+    @Test func foodAllergyNamesReachTheModelWithoutTheWordAllergy() async throws {
+        #expect(LabParserService.withPlainIgENames("Hazelnut Allergy (IgE)\n0.55 kU/L\nBrazil Nut Allergy IgE - Class")
+            == "Hazelnut IgE\n0.55 kU/L\nBrazil Nut IgE - Class")
+        #expect(LabParserService.withPlainIgENames("Allergy history: none\nIgE 40 kU/L") == "Allergy history: none\nIgE 40 kU/L")
+
+        let blocking = LabParserService { part, progress in
+            if part.count > 1_200 { throw LabParserError.contentBlocked }
+            return try await StandInReport.read(part, progress)
+        }
+        #expect(try await blocking.parseLabValues(from: StandInReport.text).values.filter(\.isExportable).count == 8)
+    }
+
+    /// A piece the guardrail blocks however short it is doesn't cost the whole import where the
+    /// report prints each result below its name: its rows are read from the text, to be checked.
+    @Test func aBlockedPieceIsReadFromThePrintedRows() async throws {
+        let names = ["Sodium", "Potassium", "Chloride", "Calcium", "Zinc", "Ferritin", "Lipase", "Amylase"]
+        let filler = (1...60).map { "Test number \($0)\nIn Range • \($0) mg/dL" }.joined(separator: "\n")
+        let rows = names.enumerated().map { "\($1)\nIn Range • \($0 + 70) mg/dL" }.joined(separator: "\n")
+        let blocking = LabParserService { part, _ in
+            if part.contains("Zinc") { throw LabParserError.contentBlocked }
+            return AILabReport(entries: [], reportDate: "", patientName: "", authorName: "", reportLanguage: "en")
+        }
+        let zinc = try await blocking.parseLabValues(from: filler + "\n" + rows).values.first { $0.displayValue == "74" }
+        #expect(zinc?.needsSourceCheck == true)
+
+        let refusing = LabParserService { _, _ in throw LabParserError.contentBlocked }
+        await #expect(throws: LabParserError.contentBlocked) { try await refusing.parseLabValues(from: filler + "\n" + rows) }
+    }
+
     private func makePDF(pages: [String]) throws -> URL {
         let bounds = CGRect(x: 0, y: 0, width: 612, height: 792)
         let data = UIGraphicsPDFRenderer(bounds: bounds).pdfData { context in

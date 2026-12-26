@@ -39,6 +39,15 @@ Search names:
   test. They are matched and searched, never displayed; a synonym counts for
   less than a name (LoincRanking).
 
+Printed names:
+  A few panels print a test under a name that shares no words with any of its
+  LOINC names ("Red Cell Distribution Width (RDW)" for "Erythrocyte
+  [DistWidth]"), or whose term is unranked and so never suggested (OmegaCheck).
+  PRINTED_NAMES gives those names their term, in the table `printed_name`. Only
+  the whole name counts (LoincDirectory.printedNameMatch), never a part of it,
+  and only with a unit and result the term can hold. It is for names the
+  catalog can't find: everything else is resolved by the search.
+
 Languages:
   LANGS maps an app language code (as used in Localizable.xcstrings) to the
   LOINC linguistic-variant file that provides its translations. `None` means no
@@ -62,6 +71,7 @@ import csv
 import glob
 import io
 import os
+import re
 import sqlite3
 import sys
 import zipfile
@@ -101,6 +111,32 @@ SYNONYM_MAX_TERMS = 100
 # would triple the database and add nothing a name should resolve to.
 UNRANKED_CLASSES = {"CHEM"}
 UNRANKED_RANK = 2_000_000
+
+# Whole printed name -> LOINC (see "Printed names" above). Case and punctuation don't count.
+PRINTED_NAMES = {
+    # Function Health / Quest. No plain "eGFR": the formula isn't known from that name.
+    "Creatinine-Based Estimated Glomerular Filtration Rate (eGFR)": "98979-8",
+    "Red Cell Distribution Width (RDW)": "788-0",
+    "Red Cell Distribution Width": "788-0",
+    "RDW": "788-0",
+    "Antinuclear Antibodies (ANA) Screen": "8061-4",
+    "Albumin, Random Urine without Creatinine": "14957-5",
+    "Occult Blood - Urine": "5794-3",
+    "Red Blood Cell (RBC) - Urine": "32776-7",
+    "HDL Large": "43729-3",
+    "LDL Medium": "96735-6",
+    "LDL Peak Size": "17782-4",
+    # OmegaCheck: fatty acids in whole blood, % by weight.
+    "Omega-3 Total / OmegaCheck": "90911-9",
+    "OmegaCheck": "90911-9",
+    "Omega-3 Total": "90911-9",
+    "Omega-3: EPA": "90912-7",
+    "Omega-3: DPA": "90913-5",
+    "Omega-3: DHA": "90914-3",
+    "Omega-6: Arachidonic Acid": "90916-8",
+    "Omega-6: Linoleic Acid": "90917-6",
+    "Arachidonic Acid/EPA Ratio": "90909-3",
+}
 
 
 def find_zip(arg: str) -> str:
@@ -266,6 +302,7 @@ CREATE TABLE term(
     suggested INTEGER  -- 1: a printed name may resolve to it (ranked ACTIVE)
 ) WITHOUT ROWID;
 CREATE TABLE label(rowid INTEGER PRIMARY KEY, code TEXT, lang TEXT, name TEXT, descr TEXT);
+CREATE TABLE printed_name(name TEXT PRIMARY KEY, code TEXT) WITHOUT ROWID;
 CREATE INDEX idx_label ON label(code, lang);
 CREATE VIRTUAL TABLE label_fts USING fts5(
     name, content='label', content_rowid='rowid',
@@ -297,6 +334,11 @@ def build(zip_path: str, out_path: str) -> None:
 
     ordered = sorted(entries.values(), key=lambda e: e["r"])
     write_db(ordered, _release_version(zip_path), license_text, out_path)
+
+
+def printed_name_key(name: str) -> str:
+    """The words of a printed name, lowercased: LoincDirectory.printedNameMatch looks it up the same way."""
+    return " ".join(re.findall(r"[^\W_]+", name.lower()))
 
 
 def write_db(ordered: list[dict], version: str, license_text: str, out_path: str) -> None:
@@ -340,6 +382,11 @@ def write_db(ordered: list[dict], version: str, license_text: str, out_path: str
                 labels += 1
                 con.execute("INSERT INTO label VALUES(?,?,?,?,?)",
                             (rowid, entry["c"], lang, phrase, ""))
+        known = {entry["c"] for entry in ordered}
+        for name, code in PRINTED_NAMES.items():
+            if code not in known:
+                sys.exit(f"error: PRINTED_NAMES: {code} ({name}) is not in the catalog")
+            con.execute("INSERT INTO printed_name VALUES(?,?)", (printed_name_key(name), code))
         # Build the external-content FTS index from the populated label table.
         con.execute("INSERT INTO label_fts(label_fts) VALUES('rebuild')")
         con.commit()

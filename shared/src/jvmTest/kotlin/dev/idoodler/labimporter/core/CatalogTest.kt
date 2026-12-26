@@ -15,6 +15,7 @@ import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
+import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
@@ -368,5 +369,142 @@ class CatalogTest {
         assertEquals(emptySet(), listOf(a, deselected).duplicateLoincCodes())
         val empty = a.copy(id = "c", numericValue = null)
         assertEquals(listOf(a), listOf(empty, a).deduplicatedByLoinc())
+    }
+
+    /** Function Health prints "<food> Allergy IgE"; LOINC says "<food> IgE". */
+    @Test
+    fun aPanelsOwnNamesResolveToTheirTerms() {
+        fun code(name: String, unit: String, result: String) = LabParsePipeline.resolveLoinc(name, name, "en", unit, result)
+        assertEquals("98979-8" to true, code("Creatinine-Based Estimated Glomerular Filtration Rate (eGFR)", "mL/min/1.73m2", "90"))
+        assertEquals("788-0" to true, code("Red Cell Distribution Width (RDW)", "%", "13.0"))
+        assertEquals("8061-4" to true, code("Antinuclear Antibodies (ANA) Screen", "", "Negative"))
+        assertEquals("14957-5" to true, code("Albumin, Random Urine without Creatinine", "mg/dL", "0.5"))
+        assertEquals("5794-3" to true, code("Occult Blood - Urine", "", "Negative"))
+        assertEquals("32776-7" to true, code("Red Blood Cell (RBC) - Urine", "", "None Seen"))
+        assertEquals("43729-3" to true, code("HDL Large", "nmol/L", "5000"))
+        assertEquals("96735-6" to true, code("LDL Medium", "nmol/L", "200"))
+        assertEquals("17782-4" to true, code("LDL Peak Size", "Angstrom", "220"))
+        assertEquals("90911-9" to true, code("Omega-3 Total / OmegaCheck", "% by wt", "5.0"))
+        assertEquals("90911-9" to true, code("Omega-3 Total", "% by wt", "5.0"))
+        assertEquals("90912-7" to true, code("Omega-3: EPA", "% by wt", "1.0"))
+        assertEquals("90913-5" to true, code("Omega-3: DPA", "% by wt", "1.0"))
+        assertEquals("90914-3" to true, code("Omega-3: DHA", "% by wt", "2.0"))
+        assertEquals("90916-8" to true, code("Omega-6: Arachidonic Acid", "% by wt", "10.0"))
+        assertEquals("90917-6" to true, code("Omega-6: Linoleic Acid", "% by wt", "20.0"))
+        assertEquals("90909-3" to true, code("Arachidonic Acid/EPA Ratio", "", "10.0"))
+    }
+
+    @Test
+    fun aPanelsNameNeedsAUnitAndResultItsTermCanHold() {
+        val directory = assertNotNull(LabCore.loinc)
+        assertEquals("788-0", directory.printedNameMatch("rdw", "%", "13.0"))
+        // RDW-SD is a volume, a count of urine red cells or a titer no finding, and part of a name is another name.
+        assertNull(directory.printedNameMatch("RDW", "fL", "42"))
+        assertNull(directory.printedNameMatch("Red Blood Cell (RBC) - Urine", "/HPF", "3"))
+        assertNull(directory.printedNameMatch("Antinuclear Antibodies (ANA) Screen", "", "1:160"))
+        assertNull(directory.printedNameMatch("Occult Blood", "", "Negative"))
+        assertNull(directory.printedNameMatch("LDL Medium", "mg/dL", "50"))
+        assertNull(directory.printedNameMatch(""))
+    }
+
+    @Test
+    fun allergyIgeNamesResolveToTheFoodsIge() {
+        startCatalog("en")
+        val expected = mapOf(
+            "Almond" to "6019-4", "Brazil Nut" to "6050-9", "Cashew Nut" to "6718-1", "Crab" to "6092-1", "Hazelnut" to "6136-6",
+            "Macadamia Nut" to "11183-1", "Peanut" to "6206-7", "Scallop" to "7691-9", "Sesame Seed" to "6242-2", "Shrimp" to "6246-3",
+            "Soybean" to "6248-9", "Walnut" to "6273-7", "Wheat" to "6276-0", "Clam" to "6076-4", "Codfish" to "6082-2",
+            "Cow's Milk" to "7258-7", "Egg White" to "6106-9", "Lobster" to "6165-5", "Salmon" to "6237-2", "Tuna" to "6270-3",
+        )
+        for ((food, loinc) in expected) for (result in listOf("0.55", "<0.35")) {
+            assertEquals(loinc to true, LabParsePipeline.resolveLoinc("", "$food Allergy IgE", "en", "kU/L", result), food)
+        }
+        // A name that matches wins over a made-up code (the model once wrote creatinine's for a report that prints none).
+        assertEquals("6136-6" to true, LabParsePipeline.resolveLoinc("Creatinine", "Hazelnut Allergy IgE", "en", "kU/L", "0.55"))
+    }
+
+    /** The grade of an IgE result ("Class 2") is not its concentration. */
+    @Test
+    fun allergyIgeClassIsNotTheConcentration() {
+        startCatalog("en")
+        val code = LabParsePipeline.resolveLoinc("", "Brazil Nut Allergy IgE - Class", "en", "", "2").first
+        assertTrue(code != "6050-9", code)
+    }
+
+    @Test
+    fun aNameTheModelTranslatedResolvesByThePrintedOne() {
+        val text = "Total Protein\n7.0 g/dL\nNitrite - Urine\nNegative\nSesame Seed IgE\n0.8 kU/L"
+        val values = LabParsePipeline.postProcess(
+            AiLabReport(
+                listOf(
+                    AiLabEntry("Total Protein", "Totalprotein", "7.0", "g/dL"),
+                    AiLabEntry("KREA", "Kreatinin", "Negative", ""),
+                    AiLabEntry("Sesame Seed IgE", "IgE", "0.8", "kU/L"),
+                ),
+                reportLanguage = "en",
+            ),
+            text,
+        ).values
+        // A code from the prompt's examples that the report doesn't print names no test of it.
+        assertEquals(listOf("2885-2", "KREA", "6242-2"), values.map { it.code })
+        assertEquals(listOf(false, true, false), values.map { it.needsSourceCheck })
+    }
+
+    @Test
+    fun anAbbreviationInParenthesesDoesntHideTheTest() {
+        fun code(name: String, unit: String, result: String) = LabParsePipeline.resolveLoinc(name, name, "en", unit, result).first
+        assertEquals("787-2", code("Mean Corpuscular Volume (MCV)", "fL", "90.5"))
+        assertEquals("6690-2", code("White Blood Cell (WBC) Count", "Thousand/uL", "6.1"))
+        assertEquals("1884-6", code("Apolipoprotein B (ApoB)", "mg/dL", "95"))
+        assertEquals("2458-8", code("Immunoglobulin A (IgA)", "mg/dL", "210"))
+        // What follows the abbreviation says it is another test: never looked up without it.
+        val fluid = "Red Blood Cell (RBC) - Joint"
+        assertEquals(fluid, code(fluid, "", "None Seen"))
+    }
+
+    /** LOINC has a "pure mass fraction" beside the usual one: a value would leave its earlier readings' trend. */
+    @Test
+    fun aPercentageIsThePlainFractionNotThePureOne() {
+        fun code(name: String, result: String) = LabParsePipeline.resolveLoinc(name, name, "en", "%", result).first
+        for (name in listOf("HbA1c", "Hemoglobin A1c", "Hemoglobin A1c (HbA1c)")) assertEquals("4548-4", code(name, "6.1"), name)
+        assertEquals("12841-3", code("Prostate Specific Antigen (PSA) %, Free", "30"))
+    }
+
+    @Test
+    fun aSkippedRatioIsAddedThoughItIsPrintedAsCalculated() {
+        val text = "Total Cholesterol\n180 mg/dL\nTotal Cholesterol / HDL Ratio\nIn Range • 3.6 (calc)\nHDL-Cholesterol\n50 mg/dL\n" +
+            "Triglycerides\n90 mg/dL\nZinc\n80 mcg/dL\nWeight\n180.0 lbs"
+        val values = LabParsePipeline.postProcess(AiLabReport(emptyList(), reportLanguage = "en"), text).values
+        val ratio = values.single { it.code == "9830-1" }
+        assertEquals("3.6" to "", ratio.displayValue to ratio.unit)
+        assertTrue(ratio.needsSourceCheck)
+        assertEquals(5, values.size, "a weight in pounds is no lab value")
+    }
+
+    @Test
+    fun aReportWithResultsBelowTheNamesPutsTheModelRight() {
+        val text = "Hazelnut IgE\n0.55 kU/L\nTuna IgE\nIn Range • <0.35 kU/L\nMean Corpuscular Volume (MCV)\n90.5 fL\n" +
+            "Nitrite - Urine\nIn Range • Negative\nWeight\n180.0 lbs\nTriiodothyronine (T3) Free\n3.0 pg/mL\nABO Group O"
+        val values = LabParsePipeline.postProcess(
+            AiLabReport(
+                listOf(
+                    AiLabEntry("IgE", "IgE", "0.55 kU/L", "kU/L"),
+                    AiLabEntry("Tuna IgE", "IgE gegen Thunfisch", "In Range • <0.35", "kU/L"),
+                    AiLabEntry("MCV", "Mean Corpuscular Volume", "90.5", "fL"),
+                    AiLabEntry("KREA", "Kreatinin", "Negative", ""),
+                    AiLabEntry("Triiodothyronine (T3) Free", "Triiodothyronine (T3) Free", "0", "pg/mL"),
+                    AiLabEntry("ABO Group", "ABO Group", "O", ""),
+                ),
+                reportLanguage = "en",
+            ),
+            text,
+        ).values
+        assertEquals(
+            listOf("6136-6" to "0.55", "6270-3" to "<0.35", "787-2" to "90.5", "5802-4" to "Negative", "3051-0" to "3.0"),
+            values.take(5).map { it.code to it.displayValue },
+        )
+        // What the model didn't read as printed is there to compare; a weight in pounds is no lab value.
+        assertEquals(listOf(true, false, false, true, true, false), values.map { it.needsSourceCheck })
+        assertEquals("O", values.last().displayValue)
     }
 }

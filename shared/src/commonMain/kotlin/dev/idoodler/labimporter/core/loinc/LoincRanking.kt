@@ -74,7 +74,12 @@ enum class UnitKind(private val pattern: Regex, val preferred: Set<String>, val 
         setOf("NCnc"),
     ),
     CATALYTIC_CONCENTRATION(Regex("^[mµun]?(u|kat)/[md]?l$|^[mµu]?(iu|ui)/[md]?l$"), setOf("CCnc", "ACnc")),
-    FRACTION(Regex("^%(by)?(wt|weight|vol|volume)?\\.?$|^l/l$"), setOf("MFr", "NFr", "VFr", "SFr", "CFr", "AFr", "MFr.DF", "NFr.DF", "VFr.DF", "CFr.DF")),
+    // A "pure" fraction (".DF") is LOINC's rare twin of the plain one: HbA1c in % is 4548-4, not 71875-9.
+    FRACTION(
+        Regex("^%(by)?(wt|weight|vol|volume)?\\.?$|^l/l$"),
+        setOf("MFr", "NFr", "VFr", "SFr", "CFr", "AFr"),
+        setOf("MFr.DF", "NFr.DF", "VFr.DF", "CFr.DF"),
+    ),
     MOLAR_FRACTION(Regex("^mmol/mol$"), setOf("SFr", "SRto")),
     CELL_VOLUME(Regex("^[fµu]l$|^[µu]m3$"), setOf("EntVol", "EntMeanVol")),
     CELL_MASS(Regex("^pg$"), setOf("EntMass")),
@@ -255,7 +260,8 @@ object LoincRanking {
             '[' in label -> label.substringBefore('[')
             // "Component in Specimen (Property)" — not an English "Cholesterol in LDL Elph Qn".
             " in " in label && " (" in label.substringAfterLast(" in ") -> label.substringBeforeLast(" in ")
-            else -> label.substringBefore(" (")
+            // A long name without a property: "Hemoglobin A1c/Hemoglobin.total in Blood".
+            else -> label.replace(SPECIMEN_END, "").substringBefore(" (")
         }
         return head.replace(PARENTHESES, " ").trim()
     }
@@ -267,6 +273,7 @@ object LoincRanking {
         }
 
     private val WORD_BREAK = Regex("[^\\p{L}\\p{N}]+")
+    private val SPECIMEN_END = Regex(" in (?:Blood|Serum|Plasma|Serum or Plasma|Serum, Plasma or Blood|Body fluid|Urine)$")
     private val PARENTHESES = Regex("\\([^)]*\\)")
     private const val ACCENTED = "àáâãäåāăąçćčďđèéêëēėęěìíîïīįıłñńňòóôõöøōőŕřśšşșťţțùúûüūůűųýÿžźżæœ"
     private const val PLAIN = "aaaaaaaaacccddeeeeeeeeiiiiiiilnnnoooooooorrsssstttuuuuuuuuyyzzzao"

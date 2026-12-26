@@ -245,6 +245,7 @@ actor LabParserService {
         if partReader == nil, let unavailable = LabParserError(SystemLanguageModel.default.availability) {
             throw unavailable
         }
+        let text = Self.withPlainIgENames(text)
         let report = try await parseInParts(text: text, onProgress: onProgress)
         // Number parsing, LOINC resolution (in the report's own language), date
         // validation against the text and de-duplication are shared with Android so both apps turn
@@ -259,6 +260,14 @@ actor LabParserService {
             isReportDateToCheck: result.reportDateNeedsCheck,
             hasSeveralResultDates: result.hasSeveralResultDates
         )
+    }
+
+    /// `text` with "Hazelnut Allergy (IgE)" written "Hazelnut IgE", the name LOINC uses.
+    /// Apple's safety guardrail takes a list of food allergies, as Function Health prints
+    /// it, for sensitive content and blocks the whole part, also with permissive
+    /// guardrails; the plain names pass.
+    static func withPlainIgENames(_ text: String) -> String {
+        text.replacing(/\b(?:allergy|allergen)[ \t]*\(?[ \t]*IgE\b(?:[ \t]*\))?/.ignoresCase(), with: "IgE")
     }
 
     // MARK: - Foundation Models path
@@ -280,7 +289,11 @@ actor LabParserService {
     /// Reads the report part by part (LabImporterCore `LabParseChunks`, shared
     /// with Android): the model's context has to hold the instructions, the
     /// schema, the text and every entry read from it, so a long report never
-    /// fits whole. A part the model still finds too long is read in halves.
+    /// fits whole. A part the model still finds too long is read in halves, and
+    /// so is one its guardrail blocks: which text it objects to varies with
+    /// what's around it. A piece it won't read even so is left out where the
+    /// report's printed rows make up for it (`canLeaveOutParts`), as long as the
+    /// model read some of the report.
     /// Each part gets a fresh session; progress counts on across parts.
     private func parseInParts(
         text: String,
@@ -292,6 +305,7 @@ actor LabParserService {
         var replies: [LabImporterCore.AiLabReport] = []
         var entriesBefore = 0
         var latestName: String?
+        var refusal: LabParserError?
         while !pending.isEmpty {
             let part = pending.removeFirst()
             let offset = entriesBefore
@@ -309,15 +323,21 @@ actor LabParserService {
                 } else {
                     reply = try await parseWithFoundationModels(text: part, onProgress: report)
                 }
-            } catch LabParserError.documentTooLong {
-                guard let halves = chunks.smaller(part: part) else { throw LabParserError.documentTooLong }
-                pending.insert(contentsOf: halves, at: 0)
+            } catch let error as LabParserError where [.documentTooLong, .contentBlocked, .generationFailed].contains(error) {
+                if let halves = chunks.smaller(part: part) {
+                    pending.insert(contentsOf: halves, at: 0)
+                } else if error != .documentTooLong, chunks.canLeaveOutParts(text: text) {
+                    refusal = error
+                } else {
+                    throw error
+                }
                 continue
             }
             replies.append(reply.shared)
             entriesBefore += reply.entries.count
             latestName = reply.entries.last?.name ?? latestName
         }
+        if replies.isEmpty, let refusal { throw refusal }
         return chunks.merge(reports: replies)
     }
 

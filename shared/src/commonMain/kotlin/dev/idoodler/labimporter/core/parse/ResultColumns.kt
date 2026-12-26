@@ -180,7 +180,7 @@ internal class ResultColumns(val dates: List<ColumnDate>, val spans: List<IntRan
         }
 
         /** The month [name] stands for ("Nov", "Okt.", "März", "juil"); null where it is no month's name. */
-        private fun monthNamed(name: String): Int? {
+        internal fun monthNamed(name: String): Int? {
             val lower = name.lowercase()
             MONTH_ABBREVIATIONS[lower]?.let { return it }
             return MONTH_NAMES.entries.firstOrNull { (_, names) -> lower in names }?.key
