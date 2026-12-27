@@ -295,7 +295,10 @@ Config.xcconfig  # MARKETING_VERSION (the app version, both apps) + BUNDLE_IDENT
   (tested in `HealthCardTest`), compressed and signed by `HealthCardService` with a key made for
   that file. Its issuer is `https://labimporter.invalid`: Health shows that host as the source,
   so it names the app, never a lab that didn't sign the file. The reserved ending leads nowhere, so Health
-  finds no keys and lists the results as not verified. It's a copy to hand on: never read back, and
+  finds no keys and lists the results as not verified. Each result carries the reference range the
+  user set for its test (settable on that screen), which Health's summaries need: never a typical range; Continue says how many chosen results have none. One card holds
+  them all, so Health deletes them together; "Separate Records" (off by default) writes a card per result. American units ("cells/uL", "mcg/dL") get their UCUM
+  code in the card only, and a ratio without a unit is marked as one; `Ucum` leaves them as printed, and the saved reports with them. It's a copy to hand on: never read back, and
   no part of `ReportSchema`.
 - **Versioning:** every exported document carries a schema version in the
   authoring device — `manufacturerModelName` = `LabImporter <version> (<build>)`

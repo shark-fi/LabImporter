@@ -35,6 +35,29 @@ struct HealthCardTests {
         #expect((resources[0]["resource"] as? [String: Any])?["birthDate"] as? String == "1980-02-03")
     }
 
+    @Test func separateRecordsHoldOneResultEach() throws {
+        let report = LabReport.sampleWithQualitative
+        let entries = HealthCardService.addableEntries(of: report)
+        #expect(entries.count > 1)
+        let data = try HealthCardService.card(
+            report: report, entries: Set(entries.map(\.id)), name: "Jane Roe", birthDate: nil, separate: true
+        )
+        let cards = try JSONDecoder().decode(Card.self, from: data).verifiableCredential
+        #expect(cards.count == entries.count)
+        #expect(Set(cards.map { $0.prefix { $0 != "." } }).count == 1, "one key signs them all")
+        let codes = try cards.map { card in
+            let payload = try (decode(card.split(separator: ".")[1]) as NSData).decompressed(using: .zlib) as Data
+            let json = try #require(JSONSerialization.jsonObject(with: payload) as? [String: Any])
+            let subject = try #require((json["vc"] as? [String: Any])?["credentialSubject"] as? [String: Any])
+            let resources = try #require((subject["fhirBundle"] as? [String: Any])?["entry"] as? [[String: Any]])
+                .compactMap { $0["resource"] as? [String: Any] }
+            #expect(resources.map { $0["resourceType"] as? String } == ["Patient", "Observation"])
+            let coding = (resources[1]["code"] as? [String: Any])?["coding"] as? [[String: Any]]
+            return try #require(coding?.first?["code"] as? String)
+        }
+        #expect(codes == entries.map(\.code))
+    }
+
     @Test func nothingChosenMakesNoCard() {
         #expect(throws: CDAExportError.noExportableValues) {
             try HealthCardService.card(report: .sample, entries: [], name: "Jane Roe", birthDate: nil)

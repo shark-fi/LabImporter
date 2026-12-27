@@ -103,10 +103,35 @@ final class FlowTests: XCTestCase {
         screen.lifetime = .keepAlways
         add(screen)
         XCTAssertTrue(next.isEnabled, "Every value is chosen, and the report has a name")
+        let ruler = app.buttons["health-card-range"].firstMatch
+        ruler.tap()
+        app.textFields["Low"].typeText("1")
+        app.textFields["High"].tap()
+        app.textFields["High"].typeText("99")
+        app.alerts.buttons["Save"].tap()
+        let range = app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS 'Reference range 1–99'")).firstMatch
+        XCTAssertTrue(range.waitForExistence(timeout: 10), "The range just set is shown with its result")
+        let ranged = XCTAttachment(screenshot: app.screenshot())
+        ranged.name = "health-card-range"
+        ranged.lifetime = .keepAlways
+        add(ranged)
+        ruler.tap()
+        app.alerts.buttons["Reset to Default"].tap()
         app.buttons["Deselect All"].tap()
         XCTAssertFalse(next.isEnabled, "Nothing to add")
         app.buttons["Select All"].tap()
+        XCTAssertEqual(app.switches["health-card-separate"].firstMatch.value as? String, "0", "Off until asked for")
         next.tap()
+        let missing = app.alerts["Missing Reference Ranges"]
+        XCTAssertTrue(missing.waitForExistence(timeout: 10), "Results without a range are pointed out first")
+        let asked = XCTAttachment(screenshot: app.screenshot())
+        asked.name = "health-card-missing-ranges"
+        asked.lifetime = .keepAlways
+        add(asked)
+        missing.buttons["Go Back"].tap()
+        XCTAssertFalse(app.otherElements["ActivityListView"].waitForExistence(timeout: 2), "Going back shares nothing")
+        next.tap()
+        missing.buttons["Continue Anyway"].tap()
         XCTAssertTrue(app.otherElements["ActivityListView"].waitForExistence(timeout: 20), "The share sheet has the file")
     }
 

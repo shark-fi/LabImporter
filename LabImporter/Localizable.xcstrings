@@ -62967,150 +62967,1038 @@
         }
       }
     },
-    "Leave out results you've already added to Lab Results, or they appear twice. Health shows these as not verified and can only delete them all together." : {
+    "Leave out results you've already added to Lab Results, or they appear twice. Health shows these as not verified." : {
       "localizations" : {
         "bg" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Пропуснете резултатите, които вече сте добавили в „Лабораторни резултати“, иначе ще се появят два пъти. Здраве ги показва като непотвърдени и може да ги изтрие само всички заедно."
+            "value" : "Пропуснете резултатите, които вече сте добавили в „Лабораторни резултати“, иначе ще се появят два пъти. Здраве ги показва като непотвърдени."
           }
         },
         "ca" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Deixa fora els resultats que ja has afegit a Resultats de laboratori; si no, sortiran dues vegades. Salut els mostra com a no verificats i només els pot eliminar tots junts."
+            "value" : "Deixa fora els resultats que ja has afegit a Resultats de laboratori; si no, sortiran dues vegades. Salut els mostra com a no verificats."
           }
         },
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Vynechte výsledky, které jste už do Laboratorních výsledků přidali, jinak se zobrazí dvakrát. Zdraví je zobrazuje jako neověřené a může je smazat jen všechny najednou."
+            "value" : "Vynechte výsledky, které jste už do Laboratorních výsledků přidali, jinak se zobrazí dvakrát. Zdraví je zobrazuje jako neověřené."
           }
         },
         "da" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Udelad resultater, du allerede har føjet til Laboratorieresultater, ellers vises de to gange. Helbred viser dem som ikke bekræftet og kan kun slette dem samlet."
+            "value" : "Udelad resultater, du allerede har føjet til Laboratorieresultater, ellers vises de to gange. Helbred viser dem som ikke bekræftet."
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Lass Ergebnisse weg, die du schon zu den Laborwerten hinzugefügt hast, sonst erscheinen sie doppelt. Health zeigt sie als nicht verifiziert an und kann sie nur alle zusammen löschen."
+            "value" : "Lass Ergebnisse weg, die du schon zu den Laborwerten hinzugefügt hast, sonst erscheinen sie doppelt. Health zeigt sie als nicht verifiziert an."
           }
         },
         "el" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Παραλείψτε αποτελέσματα που έχετε ήδη προσθέσει στα Εργαστηριακά αποτελέσματα, αλλιώς θα εμφανίζονται δύο φορές. Η Υγεία τα εμφανίζει ως μη επαληθευμένα και μπορεί να τα διαγράψει μόνο όλα μαζί."
+            "value" : "Παραλείψτε αποτελέσματα που έχετε ήδη προσθέσει στα Εργαστηριακά αποτελέσματα, αλλιώς θα εμφανίζονται δύο φορές. Η Υγεία τα εμφανίζει ως μη επαληθευμένα."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Deja fuera los resultados que ya hayas añadido a Resultados de laboratorio; si no, aparecerán dos veces. Salud los muestra como no verificados y solo puede eliminarlos todos juntos."
+            "value" : "Deja fuera los resultados que ya hayas añadido a Resultados de laboratorio; si no, aparecerán dos veces. Salud los muestra como no verificados."
           }
         },
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Jätä pois tulokset, jotka olet jo lisännyt laboratoriotuloksiin, tai ne näkyvät kahdesti. Terveys näyttää nämä vahvistamattomina ja voi poistaa ne vain kaikki kerralla."
+            "value" : "Jätä pois tulokset, jotka olet jo lisännyt laboratoriotuloksiin, tai ne näkyvät kahdesti. Terveys näyttää nämä vahvistamattomina."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Écartez les résultats déjà ajoutés aux résultats de laboratoire, sinon ils apparaîtront deux fois. Santé les affiche comme non vérifiés et ne peut les supprimer que tous ensemble."
+            "value" : "Écartez les résultats déjà ajoutés aux résultats de laboratoire, sinon ils apparaîtront deux fois. Santé les affiche comme non vérifiés."
           }
         },
         "hr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Izostavite rezultate koje ste već dodali u Laboratorijske rezultate, inače će se pojaviti dvaput. Zdravlje ih prikazuje kao nepotvrđene i može ih izbrisati samo sve zajedno."
+            "value" : "Izostavite rezultate koje ste već dodali u Laboratorijske rezultate, inače će se pojaviti dvaput. Zdravlje ih prikazuje kao nepotvrđene."
           }
         },
         "hu" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hagyd ki azokat az eredményeket, amelyeket már hozzáadtál a Laboreredményekhez, különben kétszer jelennek meg. Az Egészség nem ellenőrzöttként mutatja őket, és csak egyszerre tudja törölni mindet."
+            "value" : "Hagyd ki azokat az eredményeket, amelyeket már hozzáadtál a Laboreredményekhez, különben kétszer jelennek meg. Az Egészség nem ellenőrzöttként mutatja őket."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Escludi i risultati che hai già aggiunto ai risultati di laboratorio, altrimenti compaiono due volte. Salute li mostra come non verificati e può eliminarli solo tutti insieme."
+            "value" : "Escludi i risultati che hai già aggiunto ai risultati di laboratorio, altrimenti compaiono due volte. Salute li mostra come non verificati."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "すでに検査結果に追加したものは除いてください。除かないと二重に表示されます。ヘルスケアではこれらは未検証として表示され、削除はすべてまとめてのみ可能です。"
+            "value" : "すでに検査結果に追加したものは除いてください。除かないと二重に表示されます。ヘルスケアではこれらは未検証として表示されます。"
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Laat resultaten weg die je al aan Labresultaten hebt toegevoegd, anders verschijnen ze dubbel. Gezondheid toont ze als niet geverifieerd en kan ze alleen allemaal tegelijk verwijderen."
+            "value" : "Laat resultaten weg die je al aan Labresultaten hebt toegevoegd, anders verschijnen ze dubbel. Gezondheid toont ze als niet geverifieerd."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pomiń wyniki, które już dodano do wyników badań, w przeciwnym razie pojawią się dwa razy. Zdrowie pokazuje je jako niezweryfikowane i może usunąć je tylko wszystkie naraz."
+            "value" : "Pomiń wyniki, które już dodano do wyników badań, w przeciwnym razie pojawią się dwa razy. Zdrowie pokazuje je jako niezweryfikowane."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Deixe de fora os resultados que você já adicionou aos Resultados laboratoriais; caso contrário, eles aparecem duas vezes. O Saúde os mostra como não verificados e só pode apagá-los todos juntos."
+            "value" : "Deixe de fora os resultados que você já adicionou aos Resultados laboratoriais; caso contrário, eles aparecem duas vezes. O Saúde os mostra como não verificados."
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Exclua os resultados que já adicionou aos Resultados laboratoriais; caso contrário, aparecem duas vezes. A Saúde mostra-os como não verificados e só os pode apagar todos em conjunto."
+            "value" : "Exclua os resultados que já adicionou aos Resultados laboratoriais; caso contrário, aparecem duas vezes. A Saúde mostra-os como não verificados."
           }
         },
         "ro" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Lasă deoparte rezultatele pe care le-ai adăugat deja la Rezultate de laborator, altfel apar de două ori. Sănătate le afișează ca neverificate și le poate șterge doar pe toate odată."
+            "value" : "Lasă deoparte rezultatele pe care le-ai adăugat deja la Rezultate de laborator, altfel apar de două ori. Sănătate le afișează ca neverificate."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Не включайте результаты, которые уже добавлены в лабораторные результаты, иначе они появятся дважды. «Здоровье» показывает их как непроверенные и может удалить только все вместе."
+            "value" : "Не включайте результаты, которые уже добавлены в лабораторные результаты, иначе они появятся дважды. «Здоровье» показывает их как непроверенные."
           }
         },
         "sk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Vynechajte výsledky, ktoré ste už do Laboratórnych výsledkov pridali, inak sa zobrazia dvakrát. Zdravie ich zobrazuje ako neoverené a môže ich vymazať len všetky naraz."
+            "value" : "Vynechajte výsledky, ktoré ste už do Laboratórnych výsledkov pridali, inak sa zobrazia dvakrát. Zdravie ich zobrazuje ako neoverené."
           }
         },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Utelämna resultat som du redan har lagt till i Labbresultat, annars visas de två gånger. Hälsa visar dem som ej verifierade och kan bara radera alla på en gång."
+            "value" : "Utelämna resultat som du redan har lagt till i Labbresultat, annars visas de två gånger. Hälsa visar dem som ej verifierade."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Laboratuvar Sonuçlarına daha önce eklediğiniz sonuçları dışarıda bırakın, yoksa iki kez görünürler. Sağlık bunları doğrulanmamış olarak gösterir ve yalnızca hepsini birlikte silebilir."
+            "value" : "Laboratuvar Sonuçlarına daha önce eklediğiniz sonuçları dışarıda bırakın, yoksa iki kez görünürler. Sağlık bunları doğrulanmamış olarak gösterir."
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Не включайте результати, які вже додано до результатів аналізів, інакше вони з’являться двічі. «Здоров’я» показує їх як неперевірені й може видалити лише всі разом."
+            "value" : "Не включайте результати, які вже додано до результатів аналізів, інакше вони з’являться двічі. «Здоров’я» показує їх як неперевірені."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "请排除已添加到检验结果的项目，否则会重复显示。“健康”会将这些结果显示为未验证，并且只能一次性全部删除。"
+            "value" : "请排除已添加到检验结果的项目，否则会重复显示。“健康”会将这些结果显示为未验证。"
+          }
+        }
+      }
+    },
+    "Separate Records" : {
+      "localizations" : {
+        "bg" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Отделни записи"
+          }
+        },
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Registres separats"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Samostatné záznamy"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Separate poster"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Einzelne Einträge"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ξεχωριστές εγγραφές"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Registros separados"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Erilliset tietueet"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Entrées séparées"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zasebni zapisi"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Külön bejegyzések"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Record separati"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "個別の記録"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aparte vermeldingen"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Osobne wpisy"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Registros separados"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Registos separados"
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Înregistrări separate"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Отдельные записи"
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Samostatné záznamy"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Separata poster"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ayrı Kayıtlar"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Окремі записи"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "分开记录"
+          }
+        }
+      }
+    },
+    "When this is on, you can delete each result on its own in Health. When it's off, deleting one deletes them all." : {
+      "localizations" : {
+        "bg" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Когато е включено, можете да изтривате всеки резултат поотделно в Здраве. Когато е изключено, изтриването на един изтрива всички."
+          }
+        },
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Si està activat, pots eliminar cada resultat per separat a Salut. Si està desactivat, en eliminar-ne un s'eliminen tots."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Když je zapnuto, můžete ve Zdraví smazat každý výsledek zvlášť. Když je vypnuto, smazáním jednoho se smažou všechny."
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Når det er slået til, kan du slette hvert resultat for sig i Helbred. Når det er slået fra, slettes de alle, hvis du sletter ét."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wenn dies eingeschaltet ist, kannst du in Health jedes Ergebnis einzeln löschen. Wenn es ausgeschaltet ist, löschst du mit einem alle."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Όταν είναι ενεργό, μπορείτε να διαγράφετε κάθε αποτέλεσμα ξεχωριστά στην Υγεία. Όταν είναι ανενεργό, η διαγραφή ενός τα διαγράφει όλα."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Si está activado, puedes eliminar cada resultado por separado en Salud. Si está desactivado, al eliminar uno se eliminan todos."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kun tämä on päällä, voit poistaa jokaisen tuloksen erikseen Terveydessä. Kun se on pois päältä, yhden poistaminen poistaa ne kaikki."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Si cette option est activée, vous pouvez supprimer chaque résultat séparément dans Santé. Sinon, en supprimer un les supprime tous."
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kad je uključeno, u Zdravlju možete izbrisati svaki rezultat zasebno. Kad je isključeno, brisanjem jednog brišu se svi."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ha be van kapcsolva, az Egészségben minden eredményt külön törölhetsz. Ha ki van kapcsolva, egy törlésével mind törlődik."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se attivo, puoi eliminare ogni risultato singolarmente in Salute. Se disattivato, eliminandone uno li elimini tutti."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "オンの場合、ヘルスケアで結果を1つずつ削除できます。オフの場合、1つを削除するとすべて削除されます。"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Als dit aanstaat, kun je elk resultaat afzonderlijk verwijderen in Gezondheid. Als het uitstaat, verwijder je met één resultaat alles."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gdy ta opcja jest włączona, w Zdrowiu można usunąć każdy wynik osobno. Gdy jest wyłączona, usunięcie jednego usuwa wszystkie."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quando ativado, você pode apagar cada resultado separadamente no Saúde. Quando desativado, apagar um apaga todos."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quando está ativado, pode apagar cada resultado em separado na Saúde. Quando está desativado, apagar um apaga todos."
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Când este activat, poți șterge fiecare rezultat separat în Sănătate. Când este dezactivat, ștergerea unuia le șterge pe toate."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Если включено, в «Здоровье» можно удалить каждый результат отдельно. Если выключено, удаление одного удаляет все."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keď je zapnuté, môžete v Zdraví vymazať každý výsledok samostatne. Keď je vypnuté, vymazaním jedného sa vymažú všetky."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "När det är på kan du radera varje resultat för sig i Hälsa. När det är av raderas alla om du raderar ett."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Açık olduğunda Sağlık’ta her sonucu ayrı ayrı silebilirsiniz. Kapalı olduğunda birini silmek hepsini siler."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Якщо ввімкнено, у «Здоров’ї» можна видалити кожен результат окремо. Якщо вимкнено, видалення одного видаляє всі."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "打开后，你可以在“健康”中单独删除每个结果。关闭时，删除一个会删除全部。"
+          }
+        }
+      }
+    },
+    "Missing Reference Ranges" : {
+      "localizations" : {
+        "bg" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Липсващи референтни диапазони"
+          }
+        },
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Falten rangs de referència"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chybějící referenční rozsahy"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Manglende referenceintervaller"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fehlende Referenzbereiche"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Λείπουν εύρη αναφοράς"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Faltan rangos de referencia"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Viitearvoja puuttuu"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Plages de référence manquantes"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nedostaju referentni rasponi"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hiányzó referenciatartományok"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Intervalli di riferimento mancanti"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "基準範囲が未設定です"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ontbrekende referentiebereiken"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Brak zakresów referencyjnych"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Faltam faixas de referência"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Faltam intervalos de referência"
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lipsesc intervale de referință"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не хватает референсных диапазонов"
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chýbajú referenčné rozsahy"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Referensvärden saknas"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eksik Referans Aralıkları"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Бракує референсних діапазонів"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "缺少参考范围"
+          }
+        }
+      }
+    },
+    "Selected results without a reference range: %lld. Health can't tell whether they're in range, and its summaries may not count them. To add a range, go back and tap the ruler." : {
+      "localizations" : {
+        "bg" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Избрани резултати без референтен диапазон: %lld. Здраве не може да определи дали са в диапазона и обобщенията му може да не ги отчетат. За да добавите диапазон, върнете се и докоснете линийката."
+          }
+        },
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Resultats seleccionats sense rang de referència: %lld. Salut no pot saber si són dins del rang i és possible que els seus resums no els comptin. Per afegir un rang, torna enrere i toca el regle."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vybrané výsledky bez referenčního rozsahu: %lld. Zdraví nepozná, zda jsou v rozsahu, a jeho souhrny je nemusí započítat. Chcete-li rozsah přidat, vraťte se a klepněte na pravítko."
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Valgte resultater uden referenceinterval: %lld. Helbred kan ikke afgøre, om de ligger inden for intervallet, og oversigterne medregner dem måske ikke. Gå tilbage, og tryk på linealen for at tilføje et interval."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ausgewählte Ergebnisse ohne Referenzbereich: %lld. Health kann nicht erkennen, ob sie im Bereich liegen, und berücksichtigt sie in Übersichten eventuell nicht. Um einen Bereich hinzuzufügen, geh zurück und tippe auf das Lineal."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Επιλεγμένα αποτελέσματα χωρίς εύρος αναφοράς: %lld. Η Υγεία δεν μπορεί να κρίνει αν είναι εντός εύρους και οι συνόψεις της ίσως δεν τα υπολογίσουν. Για να προσθέσετε εύρος, επιστρέψτε και αγγίξτε τον χάρακα."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Resultados seleccionados sin rango de referencia: %lld. Salud no puede saber si están dentro del rango y es posible que sus resúmenes no los tengan en cuenta. Para añadir un rango, vuelve y toca la regla."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Valittuja tuloksia ilman viitearvoja: %lld. Terveys ei voi päätellä, ovatko ne viitearvoissa, eivätkä sen yhteenvedot ehkä huomioi niitä. Lisää viitearvot palaamalla takaisin ja napauttamalla viivainta."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Résultats sélectionnés sans plage de référence : %lld. Santé ne peut pas déterminer s'ils sont dans la plage, et ses synthèses peuvent ne pas en tenir compte. Pour ajouter une plage, revenez en arrière et touchez la règle."
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Odabrani rezultati bez referentnog raspona: %lld. Zdravlje ne može utvrditi jesu li unutar raspona i njegovi ih sažeci možda neće uzeti u obzir. Za dodavanje raspona vratite se i dodirnite ravnalo."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Referenciatartomány nélküli kijelölt eredmények: %lld. Az Egészség nem tudja megállapítani, hogy a tartományon belül vannak-e, és az összegzései esetleg nem veszik figyelembe őket. Tartomány megadásához lépj vissza, és koppints a vonalzóra."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Risultati selezionati senza intervallo di riferimento: %lld. Salute non può stabilire se rientrano nell'intervallo e i suoi riepiloghi potrebbero non considerarli. Per aggiungere un intervallo, torna indietro e tocca il righello."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "基準範囲のない選択中の結果：%lld件。ヘルスケアは範囲内かどうかを判定できず、概要に含まれないことがあります。範囲を追加するには、戻って定規をタップしてください。"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Geselecteerde resultaten zonder referentiebereik: %lld. Gezondheid kan niet bepalen of ze binnen het bereik vallen en telt ze mogelijk niet mee in overzichten. Ga terug en tik op de liniaal om een bereik toe te voegen."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wybrane wyniki bez zakresu referencyjnego: %lld. Zdrowie nie może określić, czy mieszczą się w zakresie, i jego podsumowania mogą ich nie uwzględnić. Aby dodać zakres, wróć i stuknij linijkę."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Resultados selecionados sem faixa de referência: %lld. O Saúde não consegue saber se estão dentro da faixa, e os resumos podem não considerá-los. Para adicionar uma faixa, volte e toque na régua."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Resultados selecionados sem intervalo de referência: %lld. A Saúde não consegue saber se estão dentro do intervalo e os resumos podem não os considerar. Para adicionar um intervalo, volte e toque na régua."
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rezultate selectate fără interval de referință: %lld. Sănătate nu poate stabili dacă sunt în interval, iar rezumatele sale s-ar putea să nu le ia în calcul. Pentru a adăuga un interval, revino și atinge rigla."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Выбрано результатов без референсного диапазона: %lld. «Здоровье» не может определить, в норме ли они, и может не учесть их в сводках. Чтобы добавить диапазон, вернитесь и коснитесь линейки."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vybrané výsledky bez referenčného rozsahu: %lld. Zdravie nevie určiť, či sú v rozsahu, a jeho súhrny ich nemusia započítať. Ak chcete pridať rozsah, vráťte sa a klepnite na pravítko."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Valda resultat utan referensvärde: %lld. Hälsa kan inte avgöra om de ligger inom intervallet, och sammanfattningarna kanske inte räknar med dem. Gå tillbaka och tryck på linjalen för att lägga till ett."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Referans aralığı olmayan seçili sonuçlar: %lld. Sağlık bunların aralıkta olup olmadığını belirleyemez ve özetleri bunları hesaba katmayabilir. Aralık eklemek için geri dönüp cetvele dokunun."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Вибрано результатів без референсного діапазону: %lld. «Здоров’я» не може визначити, чи вони в межах норми, і може не врахувати їх у зведеннях. Щоб додати діапазон, поверніться й торкніться лінійки."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "未设置参考范围的所选结果：%lld 项。“健康”无法判断它们是否在范围内，其摘要可能不会计入这些结果。要添加范围，请返回并轻点尺子图标。"
+          }
+        }
+      }
+    },
+    "Continue Anyway" : {
+      "localizations" : {
+        "bg" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Продължи въпреки това"
+          }
+        },
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Continua igualment"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Přesto pokračovat"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fortsæt alligevel"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trotzdem fortfahren"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Συνέχεια ούτως ή άλλως"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Continuar de todos modos"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jatka silti"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Continuer quand même"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ipak nastavi"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Folytatás így is"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Continua comunque"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "このまま続ける"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toch doorgaan"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kontynuuj mimo to"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Continuar mesmo assim"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Continuar mesmo assim"
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Continuă oricum"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Всё равно продолжить"
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Napriek tomu pokračovať"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fortsätt ändå"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yine de Devam Et"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Усе одно продовжити"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "仍然继续"
+          }
+        }
+      }
+    },
+    "Some of Health's summaries need a reference range. Tap the ruler to enter the one your lab gives for that test." : {
+      "localizations" : {
+        "bg" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Някои обобщения в Здраве изискват референтен диапазон. Докоснете линийката, за да въведете този, който Вашата лаборатория дава за изследването."
+          }
+        },
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alguns resums de Salut necessiten un rang de referència. Toca el regle per introduir el que el teu laboratori dona per a la prova."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Některé souhrny ve Zdraví potřebují referenční rozsah. Klepněte na pravítko a zadejte ten, který pro daný test uvádí vaše laboratoř."
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nogle af oversigterne i Helbred kræver et referenceinterval. Tryk på linealen for at indtaste det, dit laboratorium angiver for testen."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Einige Übersichten in Health brauchen einen Referenzbereich. Tippe auf das Lineal und gib den Bereich ein, den dein Labor für den Test angibt."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ορισμένες συνόψεις της Υγείας χρειάζονται εύρος αναφοράς. Αγγίξτε τον χάρακα για να εισαγάγετε αυτό που δίνει το εργαστήριό σας για την εξέταση."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Algunos resúmenes de Salud necesitan un rango de referencia. Toca la regla para introducir el que indica tu laboratorio para esa prueba."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jotkin Terveyden yhteenvedot tarvitsevat viitearvot. Napauta viivainta ja anna laboratoriosi kyseiselle kokeelle ilmoittamat arvot."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Certaines synthèses de Santé nécessitent une plage de référence. Touchez la règle pour saisir celle que votre laboratoire indique pour ce test."
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Neki sažeci u Zdravlju trebaju referentni raspon. Dodirnite ravnalo i unesite raspon koji vaš laboratorij navodi za tu pretragu."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Az Egészség egyes összegzéseihez referenciatartomány szükséges. Koppints a vonalzóra, és add meg azt, amelyet a laborod az adott vizsgálathoz közöl."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alcuni riepiloghi di Salute richiedono un intervallo di riferimento. Tocca il righello per inserire quello indicato dal tuo laboratorio per il test."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ヘルスケアの一部の概要には基準範囲が必要です。定規をタップして、検査機関がその検査に示している範囲を入力してください。"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sommige overzichten in Gezondheid hebben een referentiebereik nodig. Tik op de liniaal om het bereik in te voeren dat je lab voor die test opgeeft."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Niektóre podsumowania w Zdrowiu wymagają zakresu referencyjnego. Stuknij linijkę, aby wpisać zakres podany przez laboratorium dla tego badania."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alguns resumos do Saúde precisam de uma faixa de referência. Toque na régua para inserir a que seu laboratório informa para o exame."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alguns resumos da Saúde precisam de um intervalo de referência. Toque na régua para introduzir o que o seu laboratório indica para a análise."
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unele rezumate din Sănătate au nevoie de un interval de referință. Atinge rigla pentru a introduce intervalul indicat de laborator pentru acel test."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Для некоторых сводок в «Здоровье» нужен референсный диапазон. Коснитесь линейки и введите диапазон, который лаборатория указывает для этого анализа."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Niektoré súhrny v Zdraví potrebujú referenčný rozsah. Klepnite na pravítko a zadajte ten, ktorý pre daný test uvádza vaše laboratórium."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vissa sammanfattningar i Hälsa behöver ett referensvärde. Tryck på linjalen och ange det som ditt labb uppger för testet."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sağlık’taki bazı özetler için referans aralığı gerekir. Laboratuvarınızın o test için verdiği aralığı girmek üzere cetvele dokunun."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Для деяких зведень у «Здоров’ї» потрібен референсний діапазон. Торкніться лінійки та введіть діапазон, який лабораторія вказує для цього аналізу."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“健康”中的部分摘要需要参考范围。轻点尺子图标，输入实验室为该检验给出的范围。"
           }
         }
       }

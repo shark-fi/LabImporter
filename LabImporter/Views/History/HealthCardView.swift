@@ -11,6 +11,12 @@ struct HealthCardView: View {
     @State private var birthDate: Date?
     @State private var shareURL: IdentifiedURL?
     @State private var errorMessage: String?
+    @AppStorage("labDisplayPrefs") private var prefs = LabDisplayPreferences()
+    @AppStorage("healthCardSeparate") private var separate = false
+    @State private var confirmsMissingRanges = false
+    @State private var rangingEntry: LabReport.Entry?
+    @State private var rangeLowDraft = ""
+    @State private var rangeHighDraft = ""
 
     private let entries: [LabReport.Entry]
 
@@ -28,6 +34,7 @@ struct HealthCardView: View {
         NavigationStack {
             List {
                 patientSection
+                separateSection
                 valuesSection
             }
             .readableListText()
@@ -38,12 +45,27 @@ struct HealthCardView: View {
                     Button("Cancel") { dismiss() }
                 }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("Continue") { share() }
+                    Button("Continue") {
+                        if missingRanges == 0 { share() } else { confirmsMissingRanges = true }
+                    }
                         .disabled(selected.isEmpty || trimmedName.isEmpty)
                         .accessibilityIdentifier("health-card-continue")
                 }
             }
             .task { await suggestBirthDate() }
+            .referenceRangeAlert(
+                code: Binding(get: { rangingEntry?.code }, set: { if $0 == nil { rangingEntry = nil } }),
+                low: $rangeLowDraft, high: $rangeHighDraft, unit: rangingEntry?.unit ?? "", prefs: $prefs
+            )
+            .alert("Missing Reference Ranges", isPresented: $confirmsMissingRanges) {
+                Button("Go Back", role: .cancel) {}
+                Button("Continue Anyway") { share() }
+            } message: {
+                Text("""
+                Selected results without a reference range: \(missingRanges). Health can't tell whether they're in range, and its \
+                summaries may not count them. To add a range, go back and tap the ruler.
+                """)
+            }
             .alert("Export Error", isPresented: .constant(errorMessage != nil)) {
                 Button("OK") { errorMessage = nil }
             } message: {
@@ -72,6 +94,15 @@ struct HealthCardView: View {
         }
     }
 
+    private var separateSection: some View {
+        Section {
+            Toggle("Separate Records", isOn: $separate)
+                .accessibilityIdentifier("health-card-separate")
+        } footer: {
+            Text("When this is on, you can delete each result on its own in Health. When it's off, deleting one deletes them all.")
+        }
+    }
+
     private var valuesSection: some View {
         Section {
             Button(selected.count == entries.count ? "Deselect All" : "Select All") {
@@ -83,14 +114,42 @@ struct HealthCardView: View {
         } header: {
             Text("\(selected.count) of \(entries.count) selected")
         } footer: {
-            Text("""
-            Leave out results you've already added to Lab Results, or they appear twice. Health shows these as not verified \
-            and can only delete them all together.
-            """)
+            VStack(alignment: .leading, spacing: 8) {
+                Text("Leave out results you've already added to Lab Results, or they appear twice. Health shows these as not verified.")
+                Text("Some of Health's summaries need a reference range. Tap the ruler to enter the one your lab gives for that test.")
+            }
         }
     }
 
     private func row(_ entry: LabReport.Entry) -> some View {
+        HStack(spacing: 12) {
+            selectionButton(entry)
+            if HealthCardService.takesRange(entry) { rangeButton(entry) }
+        }
+    }
+
+    private func rangeButton(_ entry: LabReport.Entry) -> some View {
+        let range = prefs.referenceRange(for: entry.code)
+        return Button {
+            rangeLowDraft = range?.low.map(Self.fieldText) ?? ""
+            rangeHighDraft = range?.high.map(Self.fieldText) ?? ""
+            rangingEntry = entry
+        } label: {
+            Image(systemName: "ruler")
+                .foregroundStyle(range == nil ? Color.textSecondary : .accentColor)
+                .frame(minWidth: 44, minHeight: 44)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.borderless)
+        .accessibilityLabel(Text(verbatim: "\(String(localized: "Set Reference Range")), \(entry.resolvedName)"))
+        .accessibilityIdentifier("health-card-range")
+    }
+
+    private static func fieldText(_ value: Double) -> String {
+        value == value.rounded() ? String(format: "%.0f", value) : String(value)
+    }
+
+    private func selectionButton(_ entry: LabReport.Entry) -> some View {
         let isSelected = selected.contains(entry.id)
         return Button {
             if isSelected { selected.remove(entry.id) } else { selected.insert(entry.id) }
@@ -100,9 +159,16 @@ struct HealthCardView: View {
                     .foregroundStyle(isSelected ? Color.accentColor : .textSecondary)
                     .accessibilityHidden(true)
                 AdaptiveRow(spacing: 12) {
-                    Text(entry.resolvedName)
-                        .foregroundStyle(Color.primary)
-                        .frame(maxWidth: .infinity, alignment: .leading)
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(entry.resolvedName)
+                            .foregroundStyle(Color.primary)
+                        if HealthCardService.takesRange(entry), let range = prefs.referenceRange(for: entry.code) {
+                            Text("Reference range \(range.formatted(unit: entry.unit))")
+                                .font(.footnote)
+                                .foregroundStyle(.textSecondary)
+                        }
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
                     Text(verbatim: "\(entry.displayValue) \(entry.unit)".trimmingCharacters(in: .whitespaces))
                         .font(.body.monospacedDigit())
                         .foregroundStyle(.textSecondary)
@@ -112,6 +178,11 @@ struct HealthCardView: View {
         }
         .buttonStyle(.plain)
         .accessibilityAddTraits(isSelected ? .isSelected : [])
+    }
+
+    /// Chosen results Health can't classify: a range would say something about them, but none is set.
+    private var missingRanges: Int {
+        entries.count { selected.contains($0.id) && HealthCardService.takesRange($0) && prefs.referenceRange(for: $0.code) == nil }
     }
 
     private var trimmedName: String {
@@ -127,7 +198,9 @@ struct HealthCardView: View {
 
     private func share() {
         do {
-            shareURL = IdentifiedURL(url: try HealthCardService.writeFile(report: report, entries: selected, name: trimmedName, birthDate: birthDate))
+            shareURL = IdentifiedURL(url: try HealthCardService.writeFile(
+                report: report, entries: selected, name: trimmedName, birthDate: birthDate, separate: separate
+            ))
         } catch {
             errorMessage = error.localizedDescription
         }
@@ -144,6 +217,16 @@ struct HealthCardView: View {
 #Preview("Dark") {
     HealthCardView(report: .sampleWithQualitative)
         .preferredColorScheme(.dark)
+}
+
+#Preview("Separate Records with Reference Ranges") {
+    let defaults = UserDefaults(suiteName: "HealthCardPreview") ?? .standard
+    var prefs = LabDisplayPreferences()
+    LabReport.sample.entries.prefix(3).forEach { prefs.setReferenceRange(ReferenceRange(low: 1, high: 150), for: $0.code) }
+    defaults.set(prefs.rawValue, forKey: "labDisplayPrefs")
+    defaults.set(true, forKey: "healthCardSeparate")
+    return HealthCardView(report: .sample)
+        .defaultAppStorage(defaults)
 }
 
 #Preview("One Value") {

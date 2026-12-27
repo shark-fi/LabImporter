@@ -1,5 +1,6 @@
 package dev.idoodler.labimporter.core.export
 
+import dev.idoodler.labimporter.core.LabCore
 import dev.idoodler.labimporter.core.model.LabMapping
 import dev.idoodler.labimporter.core.model.LabReport
 import dev.idoodler.labimporter.core.model.QualitativeResult
@@ -33,6 +34,10 @@ object HealthCard {
     /** The entries of [report] a card can hold: with a LOINC code and a result. */
     fun addableEntries(report: LabReport): List<LabReport.Entry> =
         report.entries.filter { observation(it, report.date) != null }
+
+    /** Whether a reference range says anything about [entry]: it's a number or a limit like "<0.5", not words. */
+    fun takesRange(entry: LabReport.Entry): Boolean =
+        entry.numericValue != null || QualitativeResult.of(entry.displayValue)?.let(THRESHOLD::matches) == true
 
     /**
      * The card's payload as JSON, with the entries of [report] whose ids are in [entryIds].
@@ -123,18 +128,63 @@ object HealthCard {
                 limit != null -> put("valueQuantity", quantity(limit, entry.unit, loinc.loinc, COMPARATORS[threshold.groupValues[1]]))
                 else -> put("valueString", QualitativeResult.stored(words.orEmpty(), entry.unit))
             }
+            if (takesRange(entry)) range(entry, loinc.loinc)?.let { put("referenceRange", buildJsonArray { add(it) }) }
+        }
+    }
+
+    /** The range the user set for the test, in the result's unit; Health's summaries need one. Never a typical range: labs differ. */
+    private fun range(entry: LabReport.Entry, loincCode: String): JsonObject? {
+        val range = LabMapping.referenceRange(entry.code) ?: return null
+        val low = range.low
+        val high = range.high
+        if (low != null && high != null && low > high) return null
+        return buildJsonObject {
+            if (low != null) put("low", quantity(low, entry.unit, loincCode))
+            if (high != null) put("high", quantity(high, entry.unit, loincCode))
+            put("text", range.formatted(if (NOTE.matches(entry.unit.trim())) "" else entry.unit))
         }
     }
 
     private fun quantity(value: Double, unit: String, loincCode: String, comparator: String? = null) = buildJsonObject {
         put("value", value)
         if (comparator != null) put("comparator", comparator)
-        if (unit.isNotBlank()) {
-            put("unit", unit)
+        // "(calc)" where a unit would be says how it was found: the number has none.
+        if (unit.isBlank() || NOTE.matches(unit.trim())) {
+            // Health classifies no bare number, so a ratio says it's one: only where the catalog does, else a unit is missing.
+            if (isRatio(loincCode)) {
+                put("unit", "ratio")
+                put("system", UCUM_SYSTEM)
+                put("code", "{ratio}")
+            }
+            return@buildJsonObject
+        }
+        put("unit", unit)
+        unitCode(unit, loincCode)?.let {
             put("system", UCUM_SYSTEM)
-            put("code", Ucum.fromPrinted(unit, loincCode))
+            put("code", it)
         }
     }
+
+    /**
+     * The UCUM code for a printed [unit], also for the American spellings `Ucum` leaves as printed: it
+     * decides what the saved reports say, which mustn't change here. Null for what can't be a code.
+     */
+    private fun unitCode(unit: String, loincCode: String): String? {
+        val code = Ucum.fromPrinted(unit, loincCode)
+        return AMERICAN_UNITS[code.lowercase()] ?: code.takeIf { it.none(Char::isWhitespace) }
+    }
+
+    /** Whether the term's own unit is a plain ratio ("{ratio}", "g/g{creat}"), not one like "mg/g{creat}". */
+    private fun isRatio(loincCode: String): Boolean =
+        LabCore.loinc?.detail(loincCode)?.ucum?.let(RATIO::matches) == true
+
+    private val RATIO = Regex("^(?:\\{ratio\\}|([a-z]+)/\\1(?:\\{[^{}]*\\})?)$", RegexOption.IGNORE_CASE)
+    private val AMERICAN_UNITS = mapOf(
+        "cells/ul" to "{cells}/uL", "thousand/ul" to "10*3/uL", "k/ul" to "10*3/uL", "million/ul" to "10*6/uL", "m/ul" to "10*6/uL",
+        "mcg/dl" to "ug/dL", "mcg/l" to "ug/L", "mcg/ml" to "ug/mL", "iu/ml" to "[IU]/mL", "miu/ml" to "m[IU]/mL", "uiu/ml" to "u[IU]/mL",
+        "ml/min/1.73m2" to "mL/min/{1.73_m2}", "% by wt" to "%", "angstrom" to "Ao",
+    )
+    private val NOTE = Regex("^\\((?:calc|ratio)\\)$", RegexOption.IGNORE_CASE)
 
     private val COMPARATORS = mapOf("<" to "<", "<=" to "<=", "≤" to "<=", ">" to ">", ">=" to ">=", "≥" to ">=")
     private val THRESHOLD = Regex("^(<=|>=|<|>|≤|≥)\\s*(\\d+(?:[.,]\\d+)?)$")

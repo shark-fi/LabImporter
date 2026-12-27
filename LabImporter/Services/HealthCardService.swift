@@ -14,30 +14,48 @@ enum HealthCardService {
         return report.entries.filter { ids.contains($0.id.uuidString) }
     }
 
+    /// Whether a reference range says anything about the result: not for one in words.
+    static func takesRange(_ entry: LabReport.Entry) -> Bool {
+        HealthCard.shared.takesRange(entry: entry.shared)
+    }
+
     /// Writes the card for a share sheet, whose dismissal removes it (`ExportFiles`).
-    static func writeFile(report: LabReport, entries: Set<UUID>, name: String, birthDate: Date?) throws -> URL {
-        let card = try card(report: report, entries: entries, name: name, birthDate: birthDate)
+    static func writeFile(report: LabReport, entries: Set<UUID>, name: String, birthDate: Date?, separate: Bool) throws -> URL {
+        let card = try card(report: report, entries: entries, name: name, birthDate: birthDate, separate: separate)
         let url = try ExportFiles.url(named: "LabResults-\(report.date.sharedDate.description()).smart-health-card")
         try card.write(to: url, options: .atomic)
         return url
     }
 
-    /// The file's contents: one compact JWS around the compressed payload.
-    static func card(report: LabReport, entries: Set<UUID>, name: String, birthDate: Date?, issued: Date = .now) throws -> Data {
+    /// The file's contents: a compact JWS around the compressed payload. Health deletes what one holds
+    /// only as a whole, so `separate` writes one for each result.
+    static func card(
+        report: LabReport, entries: Set<UUID>, name: String, birthDate: Date?, separate: Bool = false, issued: Date = .now
+    ) throws -> Data {
         SharedCore.start()
         let person = personName(name)
-        guard let payload = HealthCard.shared.payload(
-            report: report.shared, entryIds: entries.map(\.uuidString), givenNames: person.given, familyName: person.family,
-            birthDate: birthDate?.sharedDate, issuedAt: Int64(issued.timeIntervalSince1970)
-        ) else { throw CDAExportError.noExportableValues }
+        let chosen = report.entries.map(\.id).filter(entries.contains).map(\.uuidString)
+        let shared = report.shared
+        let payloads = (separate ? chosen.map { [$0] } : [chosen]).compactMap { ids in
+            HealthCard.shared.payload(
+                report: shared, entryIds: ids, givenNames: person.given, familyName: person.family,
+                birthDate: birthDate?.sharedDate, issuedAt: Int64(issued.timeIntervalSince1970)
+            )
+        }
+        guard !payloads.isEmpty else { throw CDAExportError.noExportableValues }
 
         let key = P256.Signing.PrivateKey()
+        let cards = try payloads.map { try sign($0, with: key) }
+        return try JSONEncoder().encode(["verifiableCredential": cards])
+    }
+
+    private static func sign(_ payload: String, with key: P256.Signing.PrivateKey) throws -> String {
         let header = #"{"zip":"DEF","alg":"ES256","kid":"\#(thumbprint(of: key.publicKey))"}"#
         // `.zlib` is raw DEFLATE here, without zlib's header: what "zip": "DEF" means.
         let packed = try (Data(payload.utf8) as NSData).compressed(using: .zlib) as Data
         let signed = "\(base64URL(Data(header.utf8))).\(base64URL(packed))"
         let signature = try key.signature(for: Data(signed.utf8)).rawRepresentation
-        return Data(#"{"verifiableCredential":["\#(signed).\#(base64URL(signature))"]}"#.utf8)
+        return "\(signed).\(base64URL(signature))"
     }
 
     /// Given and family names of "Jane Q. Roe"; a single word counts as the family name.

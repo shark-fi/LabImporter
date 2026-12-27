@@ -8,7 +8,8 @@ import LabImporterCore
 /// therefore purely the user's own: set per code in the dashboard's Sort &
 /// Visibility editor (or the trends screen), stored alongside nicknames in
 /// `LabDisplayPreferences`, and synced via iCloud. Like nicknames, a range is a
-/// cosmetic display preference — it is **never** written to the exported CDA.
+/// cosmetic display preference — it is **never** written to the exported CDA,
+/// only to the health card for Apple Health's Lab Results (`HealthCardView`).
 ///
 /// Either bound may be `nil` to express a one-sided limit (e.g. only an upper
 /// bound for a marker that has no meaningful floor). An all-`nil` range is

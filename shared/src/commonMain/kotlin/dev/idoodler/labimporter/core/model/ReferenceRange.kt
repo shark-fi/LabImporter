@@ -6,7 +6,8 @@ import kotlinx.serialization.Serializable
 /**
  * A user-defined reference (normal) range for a single LOINC code. LOINC ships
  * no ranges (they depend on the lab, method and population), so these are
- * purely the user's own display preference — never written to an export.
+ * purely the user's own preference — never written to the CDA or FHIR reports,
+ * only to the health card the user hands to Apple Health (`HealthCard`).
  *
  * Either bound may be null for a one-sided limit; an all-null range is "empty"
  * and treated as no range at all. JSON shape matches the Swift `Codable` type
